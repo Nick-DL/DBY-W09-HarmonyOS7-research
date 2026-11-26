@@ -1,0 +1,1239 @@
+{
+  "donor": "WKI-W10 207.0.0.109(SP6)",
+  "scope": "Build prerequisites plus window/ability DT_NEEDED closure; NOT a complete boot root. No payloads included.",
+  "requires_existing_runtime_staging": true,
+  "files": [
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libability_business_error.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libability_business_error.z.so",
+      "bytes": 28576,
+      "sha256": "50630a863140fa9bb3378cafbf5eab3e7b8f89ba221458e109096ad18597978d",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libability_deps_wrapper.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libability_deps_wrapper.z.so",
+      "bytes": 61456,
+      "sha256": "f0dc31a2b46f073df0a01b1f2a9db3f737a4d02b8573f14f97f2e97638108478",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libabsl_base.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libabsl_base.z.so",
+      "bytes": 31096,
+      "sha256": "b2ab58fede7ad4b14a7c3904bdf2647f0772d6d580142a5fe3b305a732219814",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libabsl_raw_logging_internal.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libabsl_raw_logging_internal.z.so",
+      "bytes": 8432,
+      "sha256": "8edeb6269c6b1e77aca6be34982cc7a2fe9b6fa936c0ec3cae17eb0bface1152",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libabsl_spinlock_wait.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libabsl_spinlock_wait.z.so",
+      "bytes": 6104,
+      "sha256": "185658fc89ed2d45fbb2649b4245cf410e55bf793004fff552174628a17a6c4d",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libabsl_strings.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libabsl_strings.z.so",
+      "bytes": 96832,
+      "sha256": "db34e3938fc98dec5c96f518d41395fb15527dc4ca79e42ea725f1e0478a0956",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libabsl_strings_internal.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libabsl_strings_internal.z.so",
+      "bytes": 7592,
+      "sha256": "73f18dbf2fba33c91750e8dddc085564d092a5fb777e4fc087ea68b79d500abe",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libabsl_time.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libabsl_time.z.so",
+      "bytes": 62088,
+      "sha256": "b6d5af6d6753c981fd62d51e7d770c042d6754f5fe3a5d94e217fc1041e9380e",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libabsl_time_zone.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libabsl_time_zone.z.so",
+      "bytes": 96696,
+      "sha256": "e439b42c617b62ecfa2617de1e7329f44fdff64e503e7841d712d138533b10ba",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libace_container_scope.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libace_container_scope.z.so",
+      "bytes": 19240,
+      "sha256": "3856c6e454a91e622706c1647483d8eac1fec7325035f2b45c41bf630ebbd7fc",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libace_forward_compatibility.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libace_forward_compatibility.z.so",
+      "bytes": 21656,
+      "sha256": "9ac215acb69cb8b8dde439c3ce2c8cadd70c35b0bce25c78b60865809a9c2728",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libace_napi.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libace_napi.z.so",
+      "bytes": 666016,
+      "sha256": "967b956044d6c0d4021ac9ee2321674f70ced513a2a10c75e52eacd99292dccc",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libace_uicontent.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libace_uicontent.z.so",
+      "bytes": 22880,
+      "sha256": "acc96c31e687bae3e7d0ad21cf86b9139107fd6e9ee85feaa8ccdddfc88c6abb",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libapp_context.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libapp_context.z.so",
+      "bytes": 587848,
+      "sha256": "2805fd95ff5376e110e06c53330f5696f41e93a7d8f3bcc86e3e69924ba96066",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libark_jsruntime.so",
+      "target": "work/window-service-audit-20261122/lib64/libark_jsruntime.so",
+      "bytes": 11668224,
+      "sha256": "54f545b95dd3d2a30e9df2e69447af068340f1c5f07dcb9b840220989eedacae",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libarktsbase.so",
+      "target": "work/window-service-audit-20261122/lib64/libarktsbase.so",
+      "bytes": 323120,
+      "sha256": "25b78c26e9acd62eb808b3857fbffd752a7b27191ccf6cacfa6d775af90c7179",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libbundle_napi_common.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libbundle_napi_common.z.so",
+      "bytes": 201736,
+      "sha256": "9a41fb03ff9af846fdea341794993ef392014f40d5593f96134993713ac3654c",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libconnect_server_manager.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libconnect_server_manager.z.so",
+      "bytes": 45352,
+      "sha256": "39ef0c20b4d70e5982817d4b073a7eb210e22c65d7d9253383ffb14169d7a447",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libconsole.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libconsole.z.so",
+      "bytes": 83904,
+      "sha256": "202576c09877d5730980569a40b3ba77df32b4873bc8923b9edfa4768efec9d1",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdevicestatus_client.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libdevicestatus_client.z.so",
+      "bytes": 641176,
+      "sha256": "b65a682a5ad4b4538565f16350d3f507d8fbf633507e2b143c6ca341b4db5c68",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdevicestatus_ipc.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libdevicestatus_ipc.z.so",
+      "bytes": 44696,
+      "sha256": "5be3d6c0adb96ac1082dd2aedb33810f1454e7f3ad02020cdecc44d656fe0888",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdevicestatus_util.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libdevicestatus_util.z.so",
+      "bytes": 179120,
+      "sha256": "d3c5034525921a06d53e68ce7d1967ee897cebdfcb7603f887d4bb5b13beafac",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdfx_signalhandler.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libdfx_signalhandler.z.so",
+      "bytes": 78040,
+      "sha256": "7b235a6489d78e02811be3b79b728f4232b0c260ded4917ea41710ce139f439d",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdisplaymgr.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libdisplaymgr.z.so",
+      "bytes": 126488,
+      "sha256": "0a16d9cf2ce53f32e36a3e51b57a23843663bf4a5dda30ec246141a00588d154",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libdm.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libdm.z.so",
+      "bytes": 902448,
+      "sha256": "d95c2d7203e17f17ce6ca5d3cbf06923aea5728db8c3dc48b624a561478483d4",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libextractresourcemanager.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libextractresourcemanager.z.so",
+      "bytes": 6776,
+      "sha256": "ad9bb8976d5ae3ee3fa99af022e7153e72c36c730f29cba7f4e6ea0669a82781",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libhiappevent_base.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libhiappevent_base.z.so",
+      "bytes": 538592,
+      "sha256": "c2619c25dad509ff61c6c720ac6cabfe7d5ccccaeac8b7481accd1816a18003d",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libhiappevent_innerapi.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libhiappevent_innerapi.z.so",
+      "bytes": 32072,
+      "sha256": "f6cba7319910a7a19a904b234c03256139854698c3c409d4fdcf5997796d60f2",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libimf_hisysevent.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libimf_hisysevent.z.so",
+      "bytes": 170840,
+      "sha256": "8f666ebc3109aff0687cdc99e79495cd47470a39f34c8348ce84834d85ac0566",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libinputmethod_client.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libinputmethod_client.z.so",
+      "bytes": 584704,
+      "sha256": "f69b55c096064dd45e2c0a62380a53d99718e5ecd652ad92f06aa32003cb8684",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libinputmethod_common.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libinputmethod_common.z.so",
+      "bytes": 155408,
+      "sha256": "4b24a7df2a36ea9d89dd641338766c3be2518ec8794b8a632fabeeefda741799",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libintl_register.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libintl_register.z.so",
+      "bytes": 6264,
+      "sha256": "2609654f40d508e0dc31d94f14b8f9048fb0ecc37e193210920e8e236d757155",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libintl_util.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libintl_util.z.so",
+      "bytes": 1703208,
+      "sha256": "8b2ed45ca620cb0cd2947a1d72a0a097ce740a1a45d826705d32a0b158f88a6a",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libjit_code_sign.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libjit_code_sign.z.so",
+      "bytes": 21920,
+      "sha256": "a1060fd9d22167684078ff6551d24ca876a70b7030470b961880699dd3a264c8",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libjs_environment.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libjs_environment.z.so",
+      "bytes": 110600,
+      "sha256": "6099addab158225c79ee7b1b9c4bc349a775f18b9ec133352b492761043bc0b6",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libphonenumber_standard.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libphonenumber_standard.z.so",
+      "bytes": 624448,
+      "sha256": "dca8e7ff54e1fcf21848560c177da5132829ee6a1301125aa61f19f1557da2c6",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libpowermgr_client.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libpowermgr_client.z.so",
+      "bytes": 325632,
+      "sha256": "5e9478c9a5a78fac9fff4d156791abd87f5d9a8219cbef98f3095bb0974638be",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/chipset-sdk-sp/libprotobuf_lite.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libprotobuf_lite.z.so",
+      "bytes": 1196528,
+      "sha256": "f2fe8cb5d1fbcbe3b5d37c15feed31b42df6666e3c4ccd8767e3816113c8d959",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libruntime.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libruntime.z.so",
+      "bytes": 697736,
+      "sha256": "8638c41423a9028d5baad2205f63030af0e6ab5745d38f1b423706fd45ab301a",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libscreen_session.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libscreen_session.z.so",
+      "bytes": 250808,
+      "sha256": "b6a607bd36d23697040e9e92c544066424705ad473dcd019ffed13325f2ec6ef",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libscreen_session_manager.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libscreen_session_manager.z.so",
+      "bytes": 2871816,
+      "sha256": "8f03247cf984c557d88b083759864283e1c943994476b82725321a0e77226506",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsms.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libsms.z.so",
+      "bytes": 429792,
+      "sha256": "dcd1e75da2bffdfc004c44cf16a84ef009a2d608314d47e9bb16c9dc5ee280f5",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libstorage_manager_sa_proxy.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libstorage_manager_sa_proxy.z.so",
+      "bytes": 252320,
+      "sha256": "2332185544d459377744041572200bb71b99ecd26d8053ab77dc102f57fed879",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libtimer.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libtimer.z.so",
+      "bytes": 50064,
+      "sha256": "fb3446451d95be67b84dc6d204d75c02dd2e5be128465cb68736e447096a2711",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libuv.so",
+      "target": "work/window-service-audit-20261122/lib64/libuv.so",
+      "bytes": 207584,
+      "sha256": "906ef7574b86bc977838750c9490d3969e062af0013784a8ca915eb1c875eb39",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libwindow_scene_common.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libwindow_scene_common.z.so",
+      "bytes": 343960,
+      "sha256": "b518f4f077ddd4677345ceeb4962b30814e049dcdaaed73587783a1ac2df2133",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libwmutil.z.so",
+      "target": "work/window-service-audit-20261122/lib64/libwmutil.z.so",
+      "bytes": 450504,
+      "sha256": "0bef82bd756acc54cc06490b49677929c18a39ea0c22dc6a32b38cf5ee9fa91a",
+      "group": "window"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libability_context_native.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libability_context_native.z.so",
+      "bytes": 353760,
+      "sha256": "9607490bba7c2eb0eb42c3a5561ffcc5f58910048ff288322b9f92d5d81112be",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libability_observer_ipc.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libability_observer_ipc.z.so",
+      "bytes": 93024,
+      "sha256": "8b399f3582061e7321051315782f6220f17ca7027051780c76ea969fea7da759",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libability_runtime_error_util.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libability_runtime_error_util.z.so",
+      "bytes": 20120,
+      "sha256": "5fbe1ab74c0a011bdd8dd8778d9998ea1a21dfc998f4d028c04af93ed0d23985",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libabilityms.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libabilityms.z.so",
+      "bytes": 6833968,
+      "sha256": "ffc70e953275b8bf8e453d0b678f44ddfb8131233fd0538ef13e960433df2cd7",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libaccesstoken_cjson_utils.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libaccesstoken_cjson_utils.z.so",
+      "bytes": 28648,
+      "sha256": "bf4cddb51615424df6e61d6c0c8715943adaa1da12cdff4637a04e00ee4d9640",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libaccesstoken_json_parse.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libaccesstoken_json_parse.z.so",
+      "bytes": 54088,
+      "sha256": "ce68dbc0a185ed3b91e55db75c823dc25dfee3869a699cd85ae3411019846cc9",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libaccesstoken_manager_service.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libaccesstoken_manager_service.z.so",
+      "bytes": 953464,
+      "sha256": "21b9f6f0d7cad6092e224269cc6c74869ee6abfd06497414581e917e29adfe0f",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libagent_extension_connection.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libagent_extension_connection.z.so",
+      "bytes": 65728,
+      "sha256": "b321faa6f2f9fe450f0ba28dadd7a411ffd4ab493c2c232fa5debd88c235d690",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libagent_fwk.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libagent_fwk.z.so",
+      "bytes": 175480,
+      "sha256": "c54be00d9ae2128ad64572e179eb84c8bd1b3e0c5696d100acdcdc829237ef46",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libagent_manager.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libagent_manager.z.so",
+      "bytes": 110496,
+      "sha256": "a8388a9461182386083743ed9d961a3994ad00fdfcd8133c58490bc1f6ba3d53",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libapp_context_utils.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libapp_context_utils.z.so",
+      "bytes": 176464,
+      "sha256": "4d4c1274dada1fce6a67cdc62b870d31a57f00a6a03b6e7414e3ed9f1e6cfbd6",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libapp_domain_verify_common.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libapp_domain_verify_common.z.so",
+      "bytes": 83656,
+      "sha256": "5ffd9f9738dcc1bd4017f949170e0f98790cb98c8df0e713f10bbc52406a4b36",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libapp_domain_verify_mgr_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libapp_domain_verify_mgr_client.z.so",
+      "bytes": 136816,
+      "sha256": "9fec1388679170b57f4a63aca93d1cabe8ecd52d1e1d6b4264322f969729fc95",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libapp_fwk_update_service.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libapp_fwk_update_service.z.so",
+      "bytes": 117776,
+      "sha256": "b6b8e93965787ab5c5eaf7990d9fe4e1a20b68664126be069292595dc8ff4136",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libappkit_manager_helper.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libappkit_manager_helper.z.so",
+      "bytes": 143688,
+      "sha256": "72598e2664a6a0ff3212fcc97e39e71c072b56066e0c2102d43d10db7c9a524e",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libapplication_context_manager.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libapplication_context_manager.z.so",
+      "bytes": 13544,
+      "sha256": "0d49ba08e1dd59ed1b88a5d96b748467963bfbaa4a3d63a509911ee4bdb00c5a",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libappms.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libappms.z.so",
+      "bytes": 2434824,
+      "sha256": "e4a75225ebbdd3162530148d6a4bf2a20eb5ac16e6d6cdb9338861a43a8b5a2b",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libappspawn_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libappspawn_client.z.so",
+      "bytes": 83680,
+      "sha256": "45b4415e1606ab21ca95979f275d5e09b0f98cf2a33d28c06b7c5f2674f8dd78",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libarkverifier.so",
+      "target": "work/ability-service-audit-20261122/lib64/libarkverifier.so",
+      "bytes": 737856,
+      "sha256": "f2623a5959a7cd3af617900284d55b0d53bdb05004827390888885be38a6e37d",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libauto_startup_callback.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libauto_startup_callback.z.so",
+      "bytes": 39816,
+      "sha256": "954797125db19a5f9cfa26b87ad3c91ac30b1073b7d1df5526b53d4f67b32b34",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libbatterysrv_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libbatterysrv_client.z.so",
+      "bytes": 57048,
+      "sha256": "e75aa682c81057a33194497950939294f1c9e9e8238364e5e7bb373f0bb64ac5",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libbgtaskmgr_innerkits.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libbgtaskmgr_innerkits.z.so",
+      "bytes": 318288,
+      "sha256": "97609b99740c175ec8e88ff71ffa73ae8f826292356ae54065f998c7d0b50453",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libbms.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libbms.z.so",
+      "bytes": 7181312,
+      "sha256": "79f00c9fd567549f7765d4d25477a8c469303c2a67c9e80baf61b8fb11629f3b",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libbundlemgr_extension.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libbundlemgr_extension.z.so",
+      "bytes": 132792,
+      "sha256": "21f2e436c755e33705da370ca7edb6ca5d1c9a34a7506f53802c1f9530936b82",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libcesfwk_services.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libcesfwk_services.z.so",
+      "bytes": 635840,
+      "sha256": "314eb5e5917d4c251092acc69c771024572a37725f2dde0de174c553c8a20dd8",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libcli_tool_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libcli_tool_client.z.so",
+      "bytes": 366328,
+      "sha256": "729f4999e99d6dc9eb83eceda08dc9e68a4369ab8e057d450c8d5f7448b64910",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libcolor_space_object_convertor.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libcolor_space_object_convertor.z.so",
+      "bytes": 40736,
+      "sha256": "081c6988832e59a27c3006720a9a610b855ccf5bbe5d5d91fe25e047e9b9b81d",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libconnection_obs_manager.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libconnection_obs_manager.z.so",
+      "bytes": 101472,
+      "sha256": "40070416eafbca8becfe7b3df82a54c7e0ad081c0cf22b147b44c68127abc099",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libdataobsms.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdataobsms.z.so",
+      "bytes": 238272,
+      "sha256": "acf5362806f2a2c0ff7795b71542df77690ddd707f097d6b0945e674d835303a",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdatashare_permission.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdatashare_permission.z.so",
+      "bytes": 193952,
+      "sha256": "f440fcb591e6f9e4752429970ccf4dd2fb0e0c1cab040e6b888171eadbf7bdb1",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdbms_fwk.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdbms_fwk.z.so",
+      "bytes": 75544,
+      "sha256": "68f62d7ce4aa729032adba60350e23432986efea96191f8147912486ee6be052",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libdecompress.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdecompress.z.so",
+      "bytes": 31056,
+      "sha256": "2c4986fd5b593459bda782a97243013f9d897d4c4c6d6389013e659fbeedb192",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libdevice_profile_radar.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdevice_profile_radar.z.so",
+      "bytes": 143328,
+      "sha256": "1d82af9762f445a5f82d870ae6de53e3890df50acaa946251e3adbc1888f03e4",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdialog_request_callback.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdialog_request_callback.z.so",
+      "bytes": 32440,
+      "sha256": "c6f30b92cf197227b949514642da85e556f019b40274f5bbe82974aa5635997d",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libdistributed_device_profile_common.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdistributed_device_profile_common.z.so",
+      "bytes": 695696,
+      "sha256": "2eccff72e6055ff6d659b81fbc1be290aedbd119d098b488cc75ec748a929d59",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libdistributed_device_profile_sdk.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdistributed_device_profile_sdk.z.so",
+      "bytes": 275200,
+      "sha256": "5170226c9ee44b0232cc710bf6fd36b973945f8a575f0a7c464857123a5e99e3",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libdistributed_file_daemon_kit_inner.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdistributed_file_daemon_kit_inner.z.so",
+      "bytes": 356160,
+      "sha256": "48115cfd5f34d5d161f2e42c71694f3ecb184e8be6ddac6635def872861ffa1a",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdistributeddata_client_sync.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdistributeddata_client_sync.z.so",
+      "bytes": 89440,
+      "sha256": "ea1c3633e51136d14956e32225136b0ac60b2480c7897451265665994d59dc2b",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdistributeddata_inner.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdistributeddata_inner.z.so",
+      "bytes": 620568,
+      "sha256": "5ea41acf8c340ce6480dbbac925629942126f5758357b4ae38a6e10c1d9d1ae9",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdistributeddb.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdistributeddb.z.so",
+      "bytes": 3948448,
+      "sha256": "53004968e8581b3f5086d0a6012e2c78170f293100122589efaf3b7d1477520a",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libdrawable_descriptor.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libdrawable_descriptor.z.so",
+      "bytes": 88664,
+      "sha256": "bf2729f00c4bcb45e67880cbb0a8885aac355ace4c3ca3073a4f69fba1ddc220",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libegl_image.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libegl_image.z.so",
+      "bytes": 29928,
+      "sha256": "1e4f35a9fa059a978ab063db459d13164b316be6456ab0ccba56f11745530335",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libel5_filekey_manager_sdk.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libel5_filekey_manager_sdk.z.so",
+      "bytes": 68264,
+      "sha256": "0e2611c98f39af073db99adcf68335c61654536038ad6358ac4010f0ad124fb3",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libFillpSo.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libFillpSo.z.so",
+      "bytes": 1030792,
+      "sha256": "b0c3ba2e92093a03af93e6e7af22707dd4db3f6fd2ec8004222ecc6655b7bf12",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libforeground_app_obs_manager.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libforeground_app_obs_manager.z.so",
+      "bytes": 95680,
+      "sha256": "ea35b14808e384e3ccd5fffb541dec3f7a2f255a376ac9b3313bc992562dcd03",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libhapverify.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libhapverify.z.so",
+      "bytes": 451872,
+      "sha256": "11f6a0e7f802a837107d86a20f3a6444ba627d4ffe718c850830a1f53978674e",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libhichecker.so",
+      "target": "work/ability-service-audit-20261122/lib64/libhichecker.so",
+      "bytes": 23024,
+      "sha256": "61bef6b5ae1647063c32483f40948932a894052d697683d86deb7f96afd82089",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libi18n_sa_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libi18n_sa_client.z.so",
+      "bytes": 106728,
+      "sha256": "696809ee285e06842504be1ff17e70ddca5e66107f6339df9735930a4d082762",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libimage_error_convert.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libimage_error_convert.z.so",
+      "bytes": 16600,
+      "sha256": "b2b8ee1f08f008c9d84ae725e51e570d3087dc96190f11f7003fdf6ba92218ab",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libimage_napi.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libimage_napi.z.so",
+      "bytes": 1031248,
+      "sha256": "e7198ff73feffb1035282360e12a80cf83050eddff416a7bdf3560a9e101ca75",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libipc_napi.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libipc_napi.z.so",
+      "bytes": 337912,
+      "sha256": "c042212238ef69904fe6e2a1cb6c614654e37bc31a3632abef42129a75c7dd92",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libmeminfo.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libmeminfo.z.so",
+      "bytes": 39832,
+      "sha256": "6a68fb9e1865f4479186f2a6bcea50a6811ab219ca4f696ff9b0f120efad589f",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libmodal_system_ui_extension_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libmodal_system_ui_extension_client.z.so",
+      "bytes": 39848,
+      "sha256": "c14f7cd84a223cea4d29c3cc433ccb6bba5819f29d68ff912abc255f05ba6556",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libmodular_object.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libmodular_object.z.so",
+      "bytes": 176232,
+      "sha256": "fa08cac316c01a816e6481dcbb0980632fcd33427f46343d8093dd43fb062b7e",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libnapi_common.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libnapi_common.z.so",
+      "bytes": 232640,
+      "sha256": "b650db5f799e93249394a9d4b1ff1c73dbf87447372917b4e20431c34e951ecc",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libnativetoken_shared.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libnativetoken_shared.z.so",
+      "bytes": 125520,
+      "sha256": "fe26de8c776d077594e9058b97d8304e1aa7f986579716b116103461b656828a",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libnstackx_congestion.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libnstackx_congestion.z.so",
+      "bytes": 288888,
+      "sha256": "c2162557a22e0dadef9c46fa880e08282b415bc7ce9c7ba4ed33b94146ccce57",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libnstackx_dfile.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libnstackx_dfile.z.so",
+      "bytes": 1059392,
+      "sha256": "a09dd98534e38d7808e2c5c8055bfe9a36f268ddb7a64682beb5895f9562f6d8",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libnstackx_util.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libnstackx_util.z.so",
+      "bytes": 357608,
+      "sha256": "7b459ab645f3f245720a8a3f063833f491926442bd509abddb1ef4f4d8ec3ee5",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libperm_verification.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libperm_verification.z.so",
+      "bytes": 48080,
+      "sha256": "c8cbf27a0bbd8c7f562cebcdc04b7567b7cd14c62337dc3e531fe0d261cd7768",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libpermsetproc_shared.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libpermsetproc_shared.z.so",
+      "bytes": 19504,
+      "sha256": "8345d409f9a0f4c0402fc0869302a1ff77fc935b94b8075beaac7bb6ff0a9566",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libremote_file_share_native.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libremote_file_share_native.z.so",
+      "bytes": 194824,
+      "sha256": "a90817ac13369fc76d602dbd0cc3cd520dee6dc76cbb48ee7aede4d3530fcb14",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libresmgr_napi_core.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libresmgr_napi_core.z.so",
+      "bytes": 291312,
+      "sha256": "79acc1a2584dc40e4030753d7dc19e07986674f66c428afcb3761ca2775108f7",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsaf_agent_fence.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsaf_agent_fence.z.so",
+      "bytes": 80664,
+      "sha256": "a206aaa8d49cb0a0405506e396df0e1f3e1f7401075e5f173e0332030000b552",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsandbox_manager_communication_adapter_cxx.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsandbox_manager_communication_adapter_cxx.z.so",
+      "bytes": 82080,
+      "sha256": "54004ce77bf2ce6614dbb698e12693ba51dbd9a34479ea727da44bd385819eff",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsandbox_manager_sdk.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsandbox_manager_sdk.z.so",
+      "bytes": 114272,
+      "sha256": "471ffac3fc30b86230258fe2e4dd83f362e3ef1f4cf386b6a3fdff48b4535815",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libscene_session.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libscene_session.z.so",
+      "bytes": 2797200,
+      "sha256": "f477abe2c96d0ffd5cef21c569428f49e160df69e0e006f83f66fa616db0fc5e",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libscreen_session_manager_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libscreen_session_manager_client.z.so",
+      "bytes": 520120,
+      "sha256": "3b41d719fe452514f0e93626d852b86a903f238d1ee189ccf644a50fb1fbeb9b",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsession_handler.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsession_handler.z.so",
+      "bytes": 32480,
+      "sha256": "3df69b87e9f53a77cec4af90194c6ba9a7293f507736e1700ca6993e97fbd336",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsession_manager.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsession_manager.z.so",
+      "bytes": 320016,
+      "sha256": "c9f35bc9a173ef60648f88ab22be54de3ee02081d594719743b91d1ab37fe5fc",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsg_collect_sdk.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsg_collect_sdk.z.so",
+      "bytes": 185504,
+      "sha256": "853969499fde49dcaddd7fcfb1d877684fa0f055a8604e57e1f7676232c32e4d",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsoftbus_adapter.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsoftbus_adapter.z.so",
+      "bytes": 207360,
+      "sha256": "29f83892176763a0a65b579b4e4ae6f091e6caffeaba31fa825a3bc43bf8107a",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsoftbus_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsoftbus_client.z.so",
+      "bytes": 1042072,
+      "sha256": "ed054c1a89c460b45a9f7f623fc62889f756e890618ddcbb354d08a178bfbb00",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsoftbus_dfx.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsoftbus_dfx.z.so",
+      "bytes": 146664,
+      "sha256": "b8dba53269f911af34c3683881452a63112507bb7b0b092abe1a1abebc937510",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libsoftbus_utils.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsoftbus_utils.z.so",
+      "bytes": 422504,
+      "sha256": "84b6199ca8da3756979c04527308a2772cf634be46c17418e3b4d24a284db85d",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libstatic_subscriber_ipc.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libstatic_subscriber_ipc.z.so",
+      "bytes": 36888,
+      "sha256": "07763e6e4babf36b108f2ba2b377c28b8d1ee2ac6ef4d9eb17b2ecb9f881d89a",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libsyscap_interface_shared.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libsyscap_interface_shared.z.so",
+      "bytes": 196288,
+      "sha256": "74098881d8cb57ba35fe2f62b2df97bd4f40e89abfc0379f1b9afb5ec77754ad",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libtask_handler_wrap.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libtask_handler_wrap.z.so",
+      "bytes": 59648,
+      "sha256": "dd5e14f8b9378b8f398a3742111f7cae81d253bfd1319104e5000c8abced827c",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libthermalsrv_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libthermalsrv_client.z.so",
+      "bytes": 94208,
+      "sha256": "83b3b3e6ced1c870a8a877fcffc6fb728c3cf8dc8c2b72426398987ee3d3942e",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libtoken_callback_sdk.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libtoken_callback_sdk.z.so",
+      "bytes": 21840,
+      "sha256": "71f839e990a8ecf35878aa4f4a58dfff4de177fc660485f116a42df605f58ad1",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libudmf_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libudmf_client.z.so",
+      "bytes": 1026128,
+      "sha256": "788f697a09c91a130da4fd2c92a5dc419bc3efad74ca0418122c542e7902b95e",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libudx_dss.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libudx_dss.z.so",
+      "bytes": 11696,
+      "sha256": "e3d7fe0b734fd097abae6fd6279724879d51af550748fc0f771da6577aa36974",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/liburi_permission_mgr.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/liburi_permission_mgr.z.so",
+      "bytes": 177728,
+      "sha256": "7ab06cccd2a9c623c666bce197cbf3b8874eaed2d59b9ba0afbec0db91c80963",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libusagestatsinner.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libusagestatsinner.z.so",
+      "bytes": 192048,
+      "sha256": "38a38bd3d85cacd6f2f220a03cfb5807f728dc7ea552061bd829983d4517e464",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libusagestatsutils.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libusagestatsutils.z.so",
+      "bytes": 20944,
+      "sha256": "8922bf892b6f59304ada778de28a9254d4d3ea2b14004b607282bff287b3b389",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libuser_controller.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libuser_controller.z.so",
+      "bytes": 43672,
+      "sha256": "aef0052fdbeb7232e7179c217f46b0b1ceff22ed650d9eff6662ec3fb3880861",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libuserauth_client.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libuserauth_client.z.so",
+      "bytes": 518336,
+      "sha256": "5980e8fe7ad372ec810f69c6d68c0d991567df95048fd182eb7097d55eeeb21b",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libview_data.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libview_data.z.so",
+      "bytes": 88688,
+      "sha256": "7b1f51085fc6d5c7a7a03c3d828424edd8c95cd9f5179c93010455519be44e93",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libwantagent_innerkits.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libwantagent_innerkits.z.so",
+      "bytes": 253304,
+      "sha256": "b9e8907d5621b716003b30f46da4bad981dc4c12bd0409eef712fcf042385c0e",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libwindow_animation.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libwindow_animation.z.so",
+      "bytes": 96488,
+      "sha256": "d15e81416c61ff0fbc3d18f1e2b074b0704c0a8858a35135b058067798cc7d44",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/platformsdk/libwindow_animation_utils.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libwindow_animation_utils.z.so",
+      "bytes": 33008,
+      "sha256": "86edfdcfcb11f7936290eee05cbd5debafa4cd6b503c0e634f0dbafa3601f8a3",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/libwm.z.so",
+      "target": "work/ability-service-audit-20261122/lib64/libwm.z.so",
+      "bytes": 2857032,
+      "sha256": "16053270a6f444d8130bd6851e28a2b6a81c0c307ae9aadd78cd50cf20703f76",
+      "group": "ability"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib/ld-musl-aarch64.so.1",
+      "target": "work/composer-probe-root/lib64/libc.so",
+      "bytes": 2214472,
+      "sha256": "7f7ae8b9371a648f52ab6027a2ddb742996ecec41743c7592d8da43816c2a81c",
+      "group": "build"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/lib64/chipset-sdk-sp/libc++.so",
+      "target": "work/composer-probe-root/lib64/libc++.so",
+      "bytes": 1282896,
+      "sha256": "e240c077a62d8a5b013d2fa1d17ed3b6b94bf4ec082222fc1388ffd9806bc341",
+      "group": "build"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/init/access_token.cfg",
+      "target": "work/ability-service-audit-20261122/system/etc/init/access_token.cfg",
+      "bytes": 1723,
+      "sha256": "68835b10ea99a3fd1fc0af127d07544c12bd3bdb04ae57361f91bc01f7e1c8f6",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/init/appspawn.cfg",
+      "target": "work/ability-service-audit-20261122/system/etc/init/appspawn.cfg",
+      "bytes": 2442,
+      "sha256": "28b35495f392b761f165ff2c95c1c6a42bba6f8ef613a5b1f9fffc4fb9a6e2ee",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/init/foundation.cfg",
+      "target": "work/ability-service-audit-20261122/system/etc/init/foundation.cfg",
+      "bytes": 10871,
+      "sha256": "5db6177ae0051696644dbc1af626aeceb5c5dba35e92642a98f5f2947e1dc579",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/init/graphic.cfg",
+      "target": "work/ability-service-audit-20261122/system/etc/init/graphic.cfg",
+      "bytes": 3071,
+      "sha256": "f763cb076f7dda5f4ccfba2448890be01533f81e7ad42e1c57407daeac9ef4fd",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/init/samgr_standard.cfg",
+      "target": "work/ability-service-audit-20261122/system/etc/init/samgr_standard.cfg",
+      "bytes": 2169,
+      "sha256": "51d370c8329c337a9aeda43456088c5b4641f3bbd8737a371f27e326bdee7856",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/init/param_watcher.cfg",
+      "target": "work/ability-service-audit-20261122/system/etc/init/param_watcher.cfg",
+      "bytes": 456,
+      "sha256": "5707f5ec5785c22640bcee7464432895558c636ba9a2de662585bb61452250d6",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/profile/accesstoken_service.json",
+      "target": "work/ability-service-audit-20261122/system/profile/accesstoken_service.json",
+      "bytes": 316,
+      "sha256": "a6e1aee961fbcee95a1e94ea94d98784e553761fdcb7e5a27b5b5871111d0e60",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/access_token/permission_definitions.json",
+      "target": "work/ability-service-audit-20261122/system/etc/access_token/permission_definitions.json",
+      "bytes": 356329,
+      "sha256": "88b6e39ba13a0f96246666088eb6b5f4ee9c20880c8741ae44ede3065ffb0c91",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/variant/tablet/base/etc/access_token/accesstoken_config.json",
+      "target": "work/ability-service-audit-20261122/system/variant/tablet/base/etc/access_token/accesstoken_config.json",
+      "bytes": 884,
+      "sha256": "93e9628b0d4c00f0b3b3514d4bcb6dbbb2c857b7dc524838cc6675e7bc505612",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/variant/tablet/china/etc/access_token/accesstoken_permission_features.json",
+      "target": "work/ability-service-audit-20261122/system/variant/tablet/china/etc/access_token/accesstoken_permission_features.json",
+      "bytes": 74,
+      "sha256": "3061171e196f5ab415f8358ef777672bb11d7af390539c76faf4b59af53aa11e",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/etc/selinux/targeted/contexts/file_contexts",
+      "target": "work/ability-service-audit-20261122/security-config/system/system/etc/selinux/targeted/contexts/file_contexts",
+      "bytes": 137626,
+      "sha256": "2a1f1ce482362cf9a58e1eca0d498e26eece37b33b5053cfab0f7966b112ce40",
+      "group": "config"
+    },
+    {
+      "partition": "vendor",
+      "archive_path": "etc/selinux/targeted/contexts/file_contexts",
+      "target": "work/ability-service-audit-20261122/security-config/vendor/etc/selinux/targeted/contexts/file_contexts",
+      "bytes": 45414,
+      "sha256": "8fa703d894eb704a61a0e498c3fd7d75e5865086730e7906e706b2da7f18993d",
+      "group": "config"
+    },
+    {
+      "partition": "system",
+      "archive_path": "system/profile/foundation.json",
+      "target": "work/ability-service-audit-20261122/system/profile/foundation.json",
+      "bytes": 5035,
+      "sha256": "c69bab8ffaa1487359b85e316108840b870d218c9af94953eabf579443dd6544",
+      "group": "config"
+    }
+  ]
+}

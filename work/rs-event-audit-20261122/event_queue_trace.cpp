@@ -1,0 +1,58 @@
+/* Record public watchdog registration parameters; forward unchanged. */
+extern "C" void *dlsym(void*,const char*);
+extern "C" int printf(const char*,...);
+extern "C" int fflush(void*);
+extern "C" int getpid();
+static void name_of(const void *source,char *out)
+{
+    const unsigned char *s=(const unsigned char*)source;unsigned long n=0;const char *text=nullptr;
+    if(s){if(s[0]&1){n=*(const unsigned long*)(s+8);text=*(const char*const*)(s+16);}else{n=s[0]>>1;text=(const char*)s+1;}}
+    if(n>127)n=127;for(unsigned long i=0;i<n;i++)out[i]=text[i];out[n]=0;
+}
+extern "C" int add_thread(void*,const void*,void*,unsigned long) asm("_ZN4OHOS9HiviewDFX8Watchdog9AddThreadERKNSt3__h12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEENS2_10shared_ptrINS_10AppExecFwk12EventHandlerEEEm");
+extern "C" int add_thread(void *self,const void *name,void *handler,unsigned long interval)
+{
+    char label[128];name_of(name,label);printf("WATCHDOG_ADD pid=%d name=%s interval=%lu handler_arg=%p handler=%p\n",getpid(),label,interval,handler,handler?*(void**)handler:nullptr);fflush(nullptr);
+    using Fn=int(*)(void*,const void*,void*,unsigned long);Fn next=(Fn)dlsym((void*)-1L,"_ZN4OHOS9HiviewDFX8Watchdog9AddThreadERKNSt3__h12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEENS2_10shared_ptrINS_10AppExecFwk12EventHandlerEEEm");
+    int rc=next?next(self,name,handler,interval):-1;printf("WATCHDOG_ADD_RESULT name=%s rc=%d\n",label,rc);fflush(nullptr);return rc;
+}
+extern "C" int add_callback(void*,const void*,void*,void*,unsigned long) asm("_ZN4OHOS9HiviewDFX8Watchdog9AddThreadERKNSt3__h12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEENS2_10shared_ptrINS_10AppExecFwk12EventHandlerEEENS2_8functionIFvSA_iEEEm");
+extern "C" int add_callback(void *self,const void *name,void *handler,void *callback,unsigned long interval)
+{
+    char label[128];name_of(name,label);printf("WATCHDOG_ADD_CALLBACK pid=%d name=%s interval=%lu handler=%p\n",getpid(),label,interval,handler?*(void**)handler:nullptr);fflush(nullptr);
+    using Fn=int(*)(void*,const void*,void*,void*,unsigned long);Fn next=(Fn)dlsym((void*)-1L,"_ZN4OHOS9HiviewDFX8Watchdog9AddThreadERKNSt3__h12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEENS2_10shared_ptrINS_10AppExecFwk12EventHandlerEEENS2_8functionIFvSA_iEEEm");
+    return next?next(self,name,handler,callback,interval):-1;
+}
+
+extern "C" int clock_gettime(int,void*);
+extern "C" long syscall(long,...);
+static unsigned long now_ns(){struct{long s,n;}t{};clock_gettime(1,&t);return (unsigned long)t.s*1000000000UL+t.n;}
+extern "C" bool send_event(void*,void*,long,int) asm("_ZN4OHOS10AppExecFwk12EventHandler9SendEventERNSt3__h10unique_ptrINS0_10InnerEventEPFvPS4_EEElNS0_10EventQueue8PriorityE");
+extern "C" bool send_event(void *self,void *event,long delay,int priority)
+{
+    void *object=event?*(void**)event:nullptr;char label[128]{};
+    if(object&&*(void**)((char*)object+0x90))name_of((char*)object+0xa0,label);
+    void *runner=self?*(void**)((char*)self+0x38):nullptr;void *queue=runner?*(void**)((char*)runner+0x20):nullptr;
+    static unsigned count;unsigned sequence=__atomic_add_fetch(&count,1,__ATOMIC_RELAXED);
+    bool logged=sequence<400;
+    if(logged){printf("EVENT_SEND pid=%d tid=%ld seq=%u handler=%p runner=%p queue=%p event=%p name=%s delay_ms=%ld priority=%d now=%lu\n",getpid(),syscall(178),sequence,self,runner,queue,object,label,delay,priority,now_ns());fflush(nullptr);}
+    using Fn=bool(*)(void*,void*,long,int);Fn next=(Fn)dlsym((void*)-1L,"_ZN4OHOS10AppExecFwk12EventHandler9SendEventERNSt3__h10unique_ptrINS0_10InnerEventEPFvPS4_EEElNS0_10EventQueue8PriorityE");
+    bool rc=next?next(self,event,delay,priority):false;
+    if(logged){printf("EVENT_SEND_RESULT seq=%u result=%d remain=%p\n",sequence,rc,event?*(void**)event:nullptr);fflush(nullptr);}return rc;
+}
+extern "C" void distribute(void*,const void*) asm("_ZN4OHOS10AppExecFwk12EventHandler15DistributeEventERKNSt3__h10unique_ptrINS0_10InnerEventEPFvPS4_EEE");
+extern "C" void distribute(void *self,const void *event)
+{
+    void *object=event?*(void*const*)event:nullptr;char label[128]{};if(object&&*(void**)((char*)object+0x90))name_of((char*)object+0xa0,label);
+    printf("EVENT_EXEC handler=%p event=%p name=%s tid=%ld now=%lu\n",self,object,label,syscall(178),now_ns());fflush(nullptr);
+    using Fn=void(*)(void*,const void*);Fn next=(Fn)dlsym((void*)-1L,"_ZN4OHOS10AppExecFwk12EventHandler15DistributeEventERKNSt3__h10unique_ptrINS0_10InnerEventEPFvPS4_EEE");if(next)next(self,event);
+    printf("EVENT_EXEC_DONE handler=%p event=%p name=%s\n",self,object,label);fflush(nullptr);
+}
+
+extern "C" int runner_run(void*) asm("_ZN4OHOS10AppExecFwk11EventRunner3RunEv");
+extern "C" int runner_run(void *self)
+{
+    printf("EVENT_RUN pid=%d tid=%ld runner=%p queue=%p impl=%p now=%lu\n",getpid(),syscall(178),self,self?*(void**)((char*)self+0x20):nullptr,self?*(void**)((char*)self+0x30):nullptr,now_ns());fflush(nullptr);
+    using Fn=int(*)(void*);Fn next=(Fn)dlsym((void*)-1L,"_ZN4OHOS10AppExecFwk11EventRunner3RunEv");int rc=next?next(self):-1;
+    printf("EVENT_RUN_EXIT runner=%p rc=%d\n",self,rc);fflush(nullptr);return rc;
+}

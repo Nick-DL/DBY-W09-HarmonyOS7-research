@@ -1,0 +1,250 @@
+--- a/base_preinit_snapshot.c
++++ b/base_preinit_snapshot.c
+@@ -1813,217 +1813,6 @@
+         }
+         mlog("pid1 probe pid", pid);
+     }
+-    /* direct samgr probe: late exec after H7 init has set up /dev & sockets */
+-    {
+-        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+-        if (pid == 0) {
+-            i64 slept = 0;
+-            while (slept < 18000) {
+-                struct timespec { i64 tv_sec; i64 tv_nsec; } ts;
+-                ts.tv_sec = 0; ts.tv_nsec = 100 * 1000 * 1000;
+-                sys3(SYS_nanosleep, (i64)&ts, 0, 0);
+-                slept += 100;
+-            }
+-            int lf = open_wr("/mnt/cache/h7-bringup/samgr-test.log");
+-            if (lf >= 0) { sys3(24, lf, 1, 0); sys3(24, lf, 2, 0); }
+-            sys1(SYS_chroot, (i64)"/usr");
+-            sys1(SYS_chdir, (i64)"/");
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/kmsg", S_IFCHR | 0660, makedev(1, 11));
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/null", S_IFCHR | 0666, makedev(1, 3));
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/zero", S_IFCHR | 0666, makedev(1, 5));
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/random", S_IFCHR | 0666, makedev(1, 8));
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/urandom", S_IFCHR | 0666, makedev(1, 9));
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/console", S_IFCHR | 0660, makedev(5, 1));
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/tty", S_IFCHR | 0666, makedev(5, 0));
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/ptmx", S_IFCHR | 0666, makedev(5, 2));
+-            char *av[2];
+-            av[0] = (char *)"/system/bin/samgr";
+-            av[1] = 0;
+-            char *ev[4];
+-            ev[0] = (char *)"PATH=/system/bin:/vendor/bin:/bin";
+-            ev[1] = (char *)"LD_LIBRARY_PATH=/system/lib64:/system/lib64/platformsdk:/vendor/lib64";
+-            ev[2] = (char *)"HOME=/";
+-            ev[3] = 0;
+-            sys3(SYS_execve, (i64)av[0], (i64)av, (i64)ev);
+-            sys1(SYS_exit, 0);
+-        }
+-        mlog("direct samgr probe pid", pid);
+-    }
+-    {
+-        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+-        if (pid == 0) {
+-            int lf = open_wr("/mnt/cache/h7-bringup/samgr-status.log");
+-            i64 marks[3];
+-            marks[0] = 25000; marks[1] = 35000; marks[2] = 60000;
+-            i64 slept = 0;
+-            int mi = 0;
+-            while (mi < 3) {
+-                struct timespec { i64 tv_sec; i64 tv_nsec; } ts;
+-                ts.tv_sec = 0; ts.tv_nsec = 100 * 1000 * 1000;
+-                sys3(SYS_nanosleep, (i64)&ts, 0, 0);
+-                slept += 100;
+-                if (slept < marks[mi]) continue;
+-                /* scan /proc for comm == samgr */
+-                int found = 0, binder_fds = 0, pid_seen = 0;
+-                int df = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/proc", O_RDONLY | O_DIRECTORY, 0, 0, 0);
+-                if (df >= 0) {
+-                    char dbuf[4096];
+-                    for (;;) {
+-                        i64 n = sys3(SYS_getdents64, df, (i64)dbuf, 4000);
+-                        if (n <= 0) break;
+-                        i64 off = 0;
+-                        while (off < n) {
+-                            unsigned short reclen = *(unsigned short *)(dbuf + off + 16);
+-                            const char *nm = dbuf + off + 19;
+-                            int is_num = 1;
+-                            for (const char *q = nm; *q; q++) if (*q < '0' || *q > '9') { is_num = 0; break; }
+-                            if (is_num) {
+-                                char cp[64];
+-                                int ci = 0;
+-                                const char *pre = "/proc/";
+-                                while (*pre) cp[ci++] = *pre++;
+-                                for (const char *q = nm; *q && ci < 50; q++) cp[ci++] = *q;
+-                                const char *suf = "/comm";
+-                                while (*suf) cp[ci++] = *suf++;
+-                                cp[ci] = 0;
+-                                int cf = open_rd(cp);
+-                                if (cf >= 0) {
+-                                    char cbuf[32];
+-                                    i64 cn = sys3(SYS_read, cf, (i64)cbuf, 30);
+-                                    sys1(SYS_close, cf);
+-                                    if (cn > 4 && cbuf[0] == 's' && cbuf[1] == 'a' && cbuf[2] == 'm' && cbuf[3] == 'g' && cbuf[4] == 'r') {
+-                                        found = 1;
+-                                        /* count binder fds by scanning /proc/<pid>/fd readlinks */
+-                                        char fdpath[64]; int fi = 0;
+-                                        const char *pre2 = "/proc/";
+-                                        while (*pre2) fdpath[fi++] = *pre2++;
+-                                        for (const char *q = nm; *q && fi < 50; q++) fdpath[fi++] = *q;
+-                                        const char *suf2 = "/fd";
+-                                        while (*suf2) fdpath[fi++] = *suf2++;
+-                                        fdpath[fi] = 0;
+-                                        int fdf = (int)sys6(SYS_openat, AT_FDCWD, (i64)fdpath, O_RDONLY | O_DIRECTORY, 0, 0, 0);
+-                                        if (fdf >= 0) {
+-                                            char fdb[2048];
+-                                            for (;;) {
+-                                                i64 fn = sys3(SYS_getdents64, fdf, (i64)fdb, 2000);
+-                                                if (fn <= 0) break;
+-                                                i64 fo = 0;
+-                                                while (fo < fn) {
+-                                                    unsigned short rl = *(unsigned short *)(fdb + fo + 16);
+-                                                    const char *fname = fdb + fo + 19;
+-                                                    int is_n2 = 1;
+-                                                    for (const char *q = fname; *q; q++) if (*q < '0' || *q > '9') { is_n2 = 0; break; }
+-                                                    if (is_n2) {
+-                                                        char lp[80]; int li = 0;
+-                                                        const char *pre3 = "/proc/";
+-                                                        while (*pre3) lp[li++] = *pre3++;
+-                                                        for (const char *q = nm; *q && li < 50; q++) lp[li++] = *q;
+-                                                        const char *m3 = "/fd/";
+-                                                        while (*m3) lp[li++] = *m3++;
+-                                                        for (const char *q = fname; *q && li < 70; q++) lp[li++] = *q;
+-                                                        lp[li] = 0;
+-                                                        char lb[128]; int lbi = 0;
+-                                                        i64 ln = sys4(78, AT_FDCWD, (i64)lp, (i64)lb, 100);
+-                                                        if (ln > 0) {
+-                                                            for (i64 k2 = 0; k2 + 6 <= ln; k2++) {
+-                                                                if (lb[k2]=='b'&&lb[k2+1]=='i'&&lb[k2+2]=='n'&&lb[k2+3]=='d'&&lb[k2+4]=='e'&&lb[k2+5]=='r') binder_fds++;
+-                                                            }
+-                                                        }
+-                                                    }
+-                                                    fo += rl;
+-                                                }
+-                                            }
+-                                            sys1(SYS_close, fdf);
+-                                        }
+-                                    }
+-                                }
+-                            }
+-                            off += reclen;
+-                        }
+-                    }
+-                    sys1(SYS_close, df);
+-                }
+-                char sb[128]; int si = 0;
+-                const char *t1 = "t=";
+-                while (*t1) sb[si++] = *t1++;
+-                si += (int)fb_u2s(sb + si, (i64)slept);
+-                const char *t2 = "ms samgr_alive=";
+-                while (*t2) sb[si++] = *t2++;
+-                sb[si++] = (char)('0' + found);
+-                const char *t3 = " binder_fds=";
+-                while (*t3) sb[si++] = *t3++;
+-                si += (int)fb_u2s(sb + si, (i64)binder_fds);
+-                sb[si++] = '\n';
+-                sys3(SYS_write, lf, (i64)sb, si);
+-                mlog("samgr sample", (found * 100) + binder_fds);
+-                mi++;
+-            }
+-            sys1(SYS_close, lf);
+-            sys1(SYS_exit, 0);
+-        }
+-        mlog("samgr sampler pid", pid);
+-    }
+-    /* late /dev refresh for B0 runner services (force unlink + mknod in chroot view) */
+-    {
+-        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+-        if (pid == 0) {
+-            i64 slept = 0;
+-            while (slept < 18000) {
+-                struct timespec { i64 tv_sec; i64 tv_nsec; } ts;
+-                ts.tv_sec = 0; ts.tv_nsec = 100 * 1000 * 1000;
+-                sys3(SYS_nanosleep, (i64)&ts, 0, 0);
+-                slept += 100;
+-            }
+-            const char *nodes[8];
+-            i64 shapes[8];
+-            nodes[0] = "/usr/dev/kmsg";    shapes[0] = makedev(1, 11);
+-            nodes[1] = "/usr/dev/null";    shapes[1] = makedev(1, 3);
+-            nodes[2] = "/usr/dev/zero";    shapes[2] = makedev(1, 5);
+-            nodes[3] = "/usr/dev/random";  shapes[3] = makedev(1, 8);
+-            nodes[4] = "/usr/dev/urandom"; shapes[4] = makedev(1, 9);
+-            nodes[5] = "/usr/dev/console"; shapes[5] = makedev(5, 1);
+-            nodes[6] = "/usr/dev/tty";     shapes[6] = makedev(5, 0);
+-            nodes[7] = "/usr/dev/ptmx";    shapes[7] = makedev(5, 2);
+-            int made = 0;
+-            for (int i = 0; i < 8; i++) {
+-                sys3(SYS_unlinkat, AT_FDCWD, (i64)nodes[i], 0);
+-                i64 r = sys4(SYS_mknodat, AT_FDCWD, (i64)nodes[i], S_IFCHR | 0666, shapes[i]);
+-                if (r == 0) made++;
+-                mlog(nodes[i], r);
+-            }
+-            sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev/dri", 0755);
+-            sys3(SYS_unlinkat, AT_FDCWD, (i64)"/usr/dev/dri/card0", 0);
+-            sys4(SYS_mknodat, AT_FDCWD, (i64)"/usr/dev/dri/card0", S_IFCHR | 0666, makedev(226, 0));
+-            /* make the pseudo devices usable by non-root H7 services (samgr uid 5555 etc.) */
+-            const char *chmods[8];
+-            int modes[8];
+-            chmods[0] = "/usr/dev/kmsg";            modes[0] = 0666;
+-            chmods[1] = "/usr/dev/binderfs";        modes[1] = 0755;
+-            chmods[2] = "/usr/dev/binderfs/binder"; modes[2] = 0666;
+-            chmods[3] = "/usr/dev/binderfs/hwbinder"; modes[3] = 0666;
+-            chmods[4] = "/usr/dev/binderfs/vndbinder"; modes[4] = 0666;
+-            chmods[5] = "/usr/dev/dri/card0";       modes[5] = 0666;
+-            chmods[6] = "/usr/dev/unix";            modes[6] = 0755;
+-            chmods[7] = "/usr/dev/unix/socket";     modes[7] = 0777;
+-            for (int i = 0; i < 8; i++) {
+-                sys4(SYS_fchmodat, AT_FDCWD, (i64)chmods[i], modes[i], 0);
+-            }
+-            /* /dev/binder style symlinks into binderfs */
+-            const char *links[3];
+-            const char *targets[3];
+-            links[0] = "/usr/dev/binder";    targets[0] = "/dev/binderfs/binder";
+-            links[1] = "/usr/dev/hwbinder";  targets[1] = "/dev/binderfs/hwbinder";
+-            links[2] = "/usr/dev/vndbinder"; targets[2] = "/dev/binderfs/vndbinder";
+-            for (int i = 0; i < 3; i++) {
+-                sys3(SYS_unlinkat, AT_FDCWD, (i64)links[i], 0);
+-                sys3(36 /*SYS_symlinkat*/, (i64)targets[i], AT_FDCWD, (i64)links[i]);
+-            }
+-            status_log("devrefresh_perm", 1);
+-            status_log("devrefresh_made", made);
+-            sys1(SYS_exit, 0);
+-        }
+-        mlog("devrefresh pid", pid);
+-    }
+     /* logger child */
+     {
+         i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+@@ -2094,6 +1883,29 @@
+         mlog("cap sys_boot drop", cr);
+         status_log("cap_sys_boot_drop", cr);
+     }
++    /* ===== B0RUNNER_HOOK: spawn the B0 side-car service runner ================
++     * Runs as a child of PID1 in the pre-chroot root. It waits for the H7 init
++     * param service (/usr/dev/unix/socket/paramservice), chroots to /usr and
++     * fork/execs the services listed in its built-in table (default: samgr;
++     * --all adds ueventd). This bypasses the broken init ServiceStart path.
++     * Optional tuning: /b0-runner.args in the initramfs root.
++     * Evidence: /mnt/cache/h7-bringup/b0-runner.log, b0-<svc>.log, b0-status.txt
++     * ====================================================================== */
++    {
++        i64 b0_pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
++        if (b0_pid == 0) {
++            char *b0_av[2];
++            b0_av[0] = (char *)"/b0runner";
++            b0_av[1] = 0;
++            char *b0_env[3];
++            b0_env[0] = (char *)"PATH=/";
++            b0_env[1] = (char *)"HOME=/";
++            b0_env[2] = 0;
++            sys3(SYS_execve, (i64)b0_av[0], (i64)b0_av, (i64)b0_env);
++            sys1(SYS_exit, 0);
++        }
++        mlog("b0runner pid", b0_pid);
++    }
+     /* chroot and exec the H7 second-stage init as PID1 */
+     {
+         i64 cr = sys1(SYS_chroot, (i64)"/usr");

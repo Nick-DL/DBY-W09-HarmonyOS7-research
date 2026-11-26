@@ -1,0 +1,225 @@
+--- a/include/linux/msm_gsi.h
++++ b/include/linux/msm_gsi.h
+@@ -870,15 +870,15 @@
+  *
+  */
+ union __packed gsi_channel_scratch {
+-	struct __packed gsi_gpi_channel_scratch gpi;
+-	struct __packed gsi_mhi_channel_scratch mhi;
+-	struct __packed gsi_xdci_channel_scratch xdci;
+-	struct __packed gsi_wdi_channel_scratch wdi;
+-	struct __packed gsi_11ad_rx_channel_scratch rx_11ad;
+-	struct __packed gsi_11ad_tx_channel_scratch tx_11ad;
+-	struct __packed gsi_wdi3_channel_scratch wdi3;
+-	struct __packed gsi_mhip_channel_scratch mhip;
+-	struct __packed gsi_wdi2_channel_scratch_new wdi2_new;
++	struct gsi_gpi_channel_scratch gpi;
++	struct gsi_mhi_channel_scratch mhi;
++	struct gsi_xdci_channel_scratch xdci;
++	struct gsi_wdi_channel_scratch wdi;
++	struct gsi_11ad_rx_channel_scratch rx_11ad;
++	struct gsi_11ad_tx_channel_scratch tx_11ad;
++	struct gsi_wdi3_channel_scratch wdi3;
++	struct gsi_mhip_channel_scratch mhip;
++	struct gsi_wdi2_channel_scratch_new wdi2_new;
+ 	struct __packed {
+ 		uint32_t word1;
+ 		uint32_t word2;
+@@ -903,7 +903,7 @@
+  */
+ 
+ union __packed gsi_wdi_channel_scratch3_reg {
+-	struct __packed gsi_wdi_channel_scratch3 wdi;
++	struct gsi_wdi_channel_scratch3 wdi;
+ 	struct __packed {
+ 		uint32_t word1;
+ 	} data;
+@@ -927,7 +927,7 @@
+  */
+ 
+ union __packed gsi_wdi2_channel_scratch2_reg {
+-	struct __packed gsi_wdi2_channel_scratch2 wdi;
++	struct gsi_wdi2_channel_scratch2 wdi;
+ 	struct __packed {
+ 		uint32_t word1;
+ 	} data;
+@@ -1018,12 +1018,12 @@
+  *
+  */
+ union __packed gsi_evt_scratch {
+-	struct __packed gsi_mhi_evt_scratch mhi;
+-	struct __packed gsi_xdci_evt_scratch xdci;
+-	struct __packed gsi_wdi_evt_scratch wdi;
+-	struct __packed gsi_11ad_evt_scratch w11ad;
+-	struct __packed gsi_wdi3_evt_scratch wdi3;
+-	struct __packed gsi_mhip_evt_scratch mhip;
++	struct gsi_mhi_evt_scratch mhi;
++	struct gsi_xdci_evt_scratch xdci;
++	struct gsi_wdi_evt_scratch wdi;
++	struct gsi_11ad_evt_scratch w11ad;
++	struct gsi_wdi3_evt_scratch wdi3;
++	struct gsi_mhip_evt_scratch mhip;
+ 	struct __packed {
+ 		uint32_t word1;
+ 		uint32_t word2;
+@@ -1148,7 +1148,7 @@
+  * @Return gsi_status
+  */
+ int gsi_write_evt_ring_scratch(unsigned long evt_ring_hdl,
+-		union __packed gsi_evt_scratch val);
++		union gsi_evt_scratch val);
+ 
+ /**
+  * gsi_dealloc_evt_ring - Peripheral should call this function to
+@@ -1288,7 +1288,7 @@
+  * @Return gsi_status
+  */
+ int gsi_write_channel_scratch3_reg(unsigned long chan_hdl,
+-		union __packed gsi_wdi_channel_scratch3_reg val);
++		union gsi_wdi_channel_scratch3_reg val);
+ 
+ /**
+  * gsi_write_channel_scratch2_reg - Peripheral should call this function to
+@@ -1301,7 +1301,7 @@
+  * @Return gsi_status
+  */
+ int gsi_write_channel_scratch2_reg(unsigned long chan_hdl,
+-		union __packed gsi_wdi2_channel_scratch2_reg val);
++		union gsi_wdi2_channel_scratch2_reg val);
+ 
+ /**
+  * gsi_read_channel_scratch - Peripheral should call this function to
+@@ -1339,7 +1339,7 @@
+  * @Return gsi_status
+  */
+ int gsi_update_mhi_channel_scratch(unsigned long chan_hdl,
+-		struct __packed gsi_mhi_channel_scratch mscr);
++		struct gsi_mhi_channel_scratch mscr);
+ 
+ /**
+  * gsi_start_channel - Peripheral should call this function to
+@@ -1738,7 +1738,7 @@
+ }
+ 
+ static inline int gsi_write_evt_ring_scratch(unsigned long evt_ring_hdl,
+-		union __packed gsi_evt_scratch val)
++		union gsi_evt_scratch val)
+ {
+ 	return -GSI_STATUS_UNSUPPORTED_OP;
+ }
+@@ -1783,13 +1783,13 @@
+ 	return -GSI_STATUS_UNSUPPORTED_OP;
+ }
+ static inline int gsi_write_channel_scratch3_reg(unsigned long chan_hdl,
+-		union __packed gsi_wdi_channel_scratch3_reg val)
++		union gsi_wdi_channel_scratch3_reg val)
+ {
+ 	return -GSI_STATUS_UNSUPPORTED_OP;
+ }
+ 
+ static inline int gsi_write_channel_scratch2_reg(unsigned long chan_hdl,
+-		union __packed gsi_wdi2_channel_scratch2_reg val)
++		union gsi_wdi2_channel_scratch2_reg val)
+ {
+ 	return -GSI_STATUS_UNSUPPORTED_OP;
+ }
+@@ -1806,7 +1806,7 @@
+ }
+ 
+ static inline int gsi_update_mhi_channel_scratch(unsigned long chan_hdl,
+-		struct __packed gsi_mhi_channel_scratch mscr)
++		struct gsi_mhi_channel_scratch mscr)
+ {
+ 	return -GSI_STATUS_UNSUPPORTED_OP;
+ }
+--- a/drivers/platform/msm/gsi/gsi.h
++++ b/drivers/platform/msm/gsi/gsi.h
+@@ -147,7 +147,7 @@
+ 	struct completion compl;
+ 	bool allocated;
+ 	atomic_t poll_mode;
+-	union __packed gsi_channel_scratch scratch;
++	union gsi_channel_scratch scratch;
+ 	struct gsi_chan_stats stats;
+ 	bool enable_dp_stats;
+ 	bool print_dp_stats;
+@@ -166,7 +166,7 @@
+ 	struct completion compl;
+ 	struct gsi_chan_ctx *chan;
+ 	atomic_t chan_ref_cnt;
+-	union __packed gsi_evt_scratch scratch;
++	union gsi_evt_scratch scratch;
+ 	struct gsi_evt_stats stats;
+ };
+ 
+--- a/drivers/platform/msm/gsi/gsi.c
++++ b/drivers/platform/msm/gsi/gsi.c
+@@ -1788,7 +1788,7 @@
+ EXPORT_SYMBOL(gsi_alloc_evt_ring);
+ 
+ static void __gsi_write_evt_ring_scratch(unsigned long evt_ring_hdl,
+-		union __packed gsi_evt_scratch val)
++		union gsi_evt_scratch val)
+ {
+ 	gsi_writel(val.data.word1, gsi_ctx->base +
+ 		GSI_EE_n_EV_CH_k_SCRATCH_0_OFFS(evt_ring_hdl,
+@@ -1799,7 +1799,7 @@
+ }
+ 
+ int gsi_write_evt_ring_scratch(unsigned long evt_ring_hdl,
+-		union __packed gsi_evt_scratch val)
++		union gsi_evt_scratch val)
+ {
+ 	struct gsi_evt_ctx *ctx;
+ 
+@@ -2567,7 +2567,7 @@
+ }
+ 
+ int gsi_write_channel_scratch3_reg(unsigned long chan_hdl,
+-		union __packed gsi_wdi_channel_scratch3_reg val)
++		union gsi_wdi_channel_scratch3_reg val)
+ {
+ 	struct gsi_chan_ctx *ctx;
+ 
+@@ -2598,7 +2598,7 @@
+ EXPORT_SYMBOL(gsi_write_channel_scratch3_reg);
+ 
+ int gsi_write_channel_scratch2_reg(unsigned long chan_hdl,
+-		union __packed gsi_wdi2_channel_scratch2_reg val)
++		union gsi_wdi2_channel_scratch2_reg val)
+ {
+ 	struct gsi_chan_ctx *ctx;
+ 
+@@ -2630,7 +2630,7 @@
+ EXPORT_SYMBOL(gsi_write_channel_scratch2_reg);
+ 
+ static void __gsi_read_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch * val)
++		union gsi_channel_scratch * val)
+ {
+ 	val->data.word1 = gsi_readl(gsi_ctx->base +
+ 		GSI_EE_n_GSI_CH_k_SCRATCH_0_OFFS(chan_hdl,
+@@ -2649,10 +2649,10 @@
+ 			gsi_ctx->per.ee));
+ }
+ 
+-static union __packed gsi_channel_scratch __gsi_update_mhi_channel_scratch(
+-	unsigned long chan_hdl, struct __packed gsi_mhi_channel_scratch mscr)
+-{
+-	union __packed gsi_channel_scratch scr;
++static union gsi_channel_scratch __gsi_update_mhi_channel_scratch(
++	unsigned long chan_hdl, struct gsi_mhi_channel_scratch mscr)
++{
++	union gsi_channel_scratch scr;
+ 
+ 	/* below sequence is not atomic. assumption is sequencer specific fields
+ 	 * will remain unchanged across this sequence
+@@ -2775,7 +2775,7 @@
+ EXPORT_SYMBOL(gsi_read_channel_scratch);
+ 
+ int gsi_update_mhi_channel_scratch(unsigned long chan_hdl,
+-		struct __packed gsi_mhi_channel_scratch mscr)
++		struct gsi_mhi_channel_scratch mscr)
+ {
+ 	struct gsi_chan_ctx *ctx;
+ 

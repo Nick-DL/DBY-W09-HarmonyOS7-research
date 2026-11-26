@@ -1,0 +1,24 @@
+[
+  {
+    "run": "event-dispatch",
+    "main_loop_after_first_watchdog_enqueue_seconds": 15.76956015,
+    "watchdog_dispatches": 1,
+    "exit_requests": 2
+  },
+  {
+    "run": "param-query",
+    "main_loop_after_first_watchdog_enqueue_seconds": 3.735357602,
+    "watchdog_dispatches": 13,
+    "exit_requests": 0,
+    "render_runner_result": 124,
+    "observation_limit_seconds": 65
+  },
+  {
+    "run": "param-animation",
+    "main_loop_after_first_watchdog_enqueue_seconds": 3.730618697,
+    "watchdog_dispatches": 13,
+    "exit_requests": 0,
+    "render_runner_result": 124,
+    "observation_limit_seconds": 65
+  }
+]

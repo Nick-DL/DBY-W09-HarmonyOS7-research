@@ -1,0 +1,70 @@
+diff -u a/fs/proc/Makefile b/fs/proc/Makefile
+--- a/fs/proc/Makefile
++++ b/fs/proc/Makefile
+@@ -36,6 +36,7 @@
+ proc-$(CONFIG_APP_INFO)	+= manufacture_app_info.o
+ proc-$(CONFIG_PROC_PAGE_MONITOR)	+= page.o
+ proc-$(CONFIG_DDR_INFO)	+= ddr_info.o
++proc-y	+= h7_dsmm.o
+ proc-$(CONFIG_HW_VIP_THREAD)	+= hwioinfo.o
+ proc-$(CONFIG_HUAWEI_PROC_MEMORYINFO_FAST) += meminfo_lite.o
+ proc-$(CONFIG_HUAWEI_SWAP_ZDATA)	 += process_reclaim_info.o
+diff -u a/fs/proc/h7_dsmm.c b/fs/proc/h7_dsmm.c
+--- /dev/null
++++ b/fs/proc/h7_dsmm.c
+@@ -0,0 +1,55 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * /proc/dsmm/{developer,dsl} parameter sources for HarmonyOS userspace.
++ *
++ * Adapted from SM-G986N-Rom-Space patches/harmonyos6/
++ * 0007-proc-dsmm-developer.patch (GPL-2.0, original author notes there).
++ *
++ * H7 init loads these two paths as parameter lines before the system .para
++ * files (system/bin/init contains the literal paths /proc/dsmm/developer and
++ * /proc/dsmm/dsl). Huawei's DSMM driver fills them from the developer-mode
++ * state kept in oeminfo, which the DBY-W09 kernel tree does not provide, so
++ * without this file every boot comes up with developer mode unset. Developer
++ * mode is on unless h6_developer_mode=0 is on the command line.
++ *
++ * /proc/dsmm/dsl has no documented key set in the available donor images; it
++ * is exposed as an empty parameter source so init's open/read path succeeds
++ * without inventing policy values.
++ */
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/proc_fs.h>
++#include <linux/seq_file.h>
++#include <linux/string.h>
++
++static bool h6_developer_mode = true;
++
++static int __init h6_developer_mode_setup(char *str)
++{
++	return kstrtobool(str, &h6_developer_mode) == 0;
++}
++__setup("h6_developer_mode=", h6_developer_mode_setup);
++
++static int dsmm_developer_proc_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "const.security.developermode.state=%s\n",
++		   h6_developer_mode ? "true" : "false");
++	return 0;
++}
++
++static int dsmm_dsl_proc_show(struct seq_file *m, void *v)
++{
++	return 0;
++}
++
++static int __init proc_dsmm_init(void)
++{
++	struct proc_dir_entry *dir = proc_mkdir("dsmm", NULL);
++
++	if (!dir)
++		return -ENOMEM;
++	proc_create_single("developer", 0444, dir, dsmm_developer_proc_show);
++	proc_create_single("dsl", 0444, dir, dsmm_dsl_proc_show);
++	return 0;
++}
++fs_initcall(proc_dsmm_init);

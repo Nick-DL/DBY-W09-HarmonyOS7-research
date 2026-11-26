@@ -1,0 +1,140 @@
+[
+  {
+    "frame": 1,
+    "width": 1600,
+    "height": 2560,
+    "format": "RGBA8888",
+    "raw_bytes": 16384000,
+    "sha256": "1ad6f0c19ae7dd3ec419338ea82d18e6402a421ac5f2f1a005ccaff534a0fc60",
+    "unique_colors": 3,
+    "top_colors": [
+      [
+        2091600,
+        [
+          20,
+          30,
+          90,
+          255
+        ]
+      ],
+      [
+        1536000,
+        [
+          0,
+          0,
+          0,
+          255
+        ]
+      ],
+      [
+        468400,
+        [
+          255,
+          255,
+          255,
+          255
+        ]
+      ]
+    ],
+    "center_pixel": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "source_entry": "pic01.png",
+    "matches_source_scaled_centered_exactly": true
+  },
+  {
+    "frame": 2,
+    "width": 1600,
+    "height": 2560,
+    "format": "RGBA8888",
+    "raw_bytes": 16384000,
+    "sha256": "5538325da8b6d06f94ab55f1163e5885532c7db3844ecc196f0639ecea838da9",
+    "unique_colors": 3,
+    "top_colors": [
+      [
+        2091600,
+        [
+          20,
+          90,
+          40,
+          255
+        ]
+      ],
+      [
+        1536000,
+        [
+          0,
+          0,
+          0,
+          255
+        ]
+      ],
+      [
+        468400,
+        [
+          255,
+          255,
+          255,
+          255
+        ]
+      ]
+    ],
+    "center_pixel": [
+      20,
+      90,
+      40,
+      255
+    ],
+    "source_entry": "pic02.png",
+    "matches_source_scaled_centered_exactly": true
+  },
+  {
+    "frame": 3,
+    "width": 1600,
+    "height": 2560,
+    "format": "RGBA8888",
+    "raw_bytes": 16384000,
+    "sha256": "2ed6a96816326ae0195e7802c8f1a7db14385b718b7bc0b8c354c7bd86b6e6b1",
+    "unique_colors": 3,
+    "top_colors": [
+      [
+        2091600,
+        [
+          90,
+          30,
+          40,
+          255
+        ]
+      ],
+      [
+        1536000,
+        [
+          0,
+          0,
+          0,
+          255
+        ]
+      ],
+      [
+        468400,
+        [
+          255,
+          255,
+          255,
+          255
+        ]
+      ]
+    ],
+    "center_pixel": [
+      90,
+      30,
+      40,
+      255
+    ],
+    "source_entry": "pic03.png",
+    "matches_source_scaled_centered_exactly": true
+  }
+]

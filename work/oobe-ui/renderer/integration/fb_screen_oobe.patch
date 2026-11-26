@@ -1,0 +1,32 @@
+--- a/work/boot-image/h7/fb_screen.h
++++ b/work/boot-image/h7/fb_screen.h
+@@ -1224,8 +1224,13 @@
+                 0x00a0e0ff);
+     }
+ }
+ 
++/* ---- G4 OOBE UI (task-23): 4-page interactive first-boot UI ----
++ *  self-contained renderer: DRM pages, touch input, auto demo.
++ *  Disable at runtime by putting an empty /no-oobe file in the initramfs. */
++#include "oobe_ui.h"
++
+ /* ---------------- main child ---------------- */
+ static void fb_screen_child(void) {
+     struct fb_screen s;
+     struct fb_drm_state2 drm;
+@@ -1281,8 +1286,15 @@
+ 
+     int sec = 0;
+     struct fb_ps ps;
+     for (i64 k = 0; k < (i64)sizeof(ps); k++) ((char *)&ps)[k] = 0;
++
++    /* G4 OOBE UI: after the DRM display is up, hand the panel to the OOBE
++     * renderer (splash -> welcome/language/network/done, touch or auto demo).
++     * The log loop below stays as the fallback (also for /no-oobe builds). */
++    if (use_drm && open_rd("/no-oobe") < 0) {
++        fb_oobe_run(&drm, &s);   /* never returns while the panel is alive */
++    }
+     for (;;) {
+         if (sec == 0 || (sec % 5) == 0) fb_scan_procs(&ps);
+         struct fb_screen cur;
+         cur.mem = use_drm ? drm.mem[drm.next] : s.mem;

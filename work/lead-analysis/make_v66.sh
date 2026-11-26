@@ -1,0 +1,103 @@
+#!/bin/bash
+# v66 = v65 + correct param helper keys + /binder_probe child + post-mount stat checks
+set -eu
+H=/mnt/d/MatePad11/HarmonyOS7-DBY-W09/work/boot-image/h7
+cp "$H/h7_preinit_v65.c" "$H/h7_preinit_v66.c"
+python3 - "$H/h7_preinit_v66.c" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+
+# ---- 1) retune existing param helpers
+s = s.replace('run_h7_tool("/system/bin/param", av, 22000, "/mnt/cache/h7-bringup/param-bootevent.log");',
+              'run_h7_tool("/system/bin/param", av, 20000, "/mnt/cache/h7-bringup/param-bootevent.log");', 1)
+s = s.replace('run_h7_tool("/system/bin/param", av, 30000, "/mnt/cache/h7-bringup/param-completed.log");',
+              'run_h7_tool("/system/bin/param", av, 36000, "/mnt/cache/h7-bringup/param-completed.log");', 1)
+old_samgr = '''            av[2] = (char *)"h7.start.samgr";
+            av[3] = (char *)"1";
+            av[4] = 0;
+            run_h7_tool("/system/bin/param", av, 26000, "/mnt/cache/h7-bringup/param-samgr.log");'''
+new_samgr = '''            av[2] = (char *)"h7.samgr";
+            av[3] = (char *)"1";
+            av[4] = 0;
+            run_h7_tool("/system/bin/param", av, 32000, "/mnt/cache/h7-bringup/param-samgr.log");'''
+assert old_samgr in s
+s = s.replace(old_samgr, new_samgr, 1)
+
+# ---- 2) add h7.a / h7.b helpers + binder probe runner before the logger child
+anchor = '    /* logger child */'
+extra = '''    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) {
+            char *av[5];
+            av[0] = (char *)"/system/bin/param";
+            av[1] = (char *)"set";
+            av[2] = (char *)"h7.a";
+            av[3] = (char *)"1";
+            av[4] = 0;
+            run_h7_tool("/system/bin/param", av, 24000, "/mnt/cache/h7-bringup/param-a.log");
+            sys1(SYS_exit, 0);
+        }
+        mlog("param helper a pid", pid);
+    }
+    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) {
+            char *av[5];
+            av[0] = (char *)"/system/bin/param";
+            av[1] = (char *)"set";
+            av[2] = (char *)"h7.b";
+            av[3] = (char *)"1";
+            av[4] = 0;
+            run_h7_tool("/system/bin/param", av, 28000, "/mnt/cache/h7-bringup/param-b.log");
+            sys1(SYS_exit, 0);
+        }
+        mlog("param helper b pid", pid);
+    }
+    {
+        /* binder feature probe (host root, static binary): /binder_probe */
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) {
+            int slept = 0;
+            while (slept < 6000) {
+                struct timespec { i64 tv_sec; i64 tv_nsec; } ts;
+                ts.tv_sec = 0; ts.tv_nsec = 100 * 1000 * 1000;
+                sys3(SYS_nanosleep, (i64)&ts, 0, 0);
+                slept += 100;
+            }
+            int lf = open_wr("/mnt/cache/h7-bringup/binder-probe.log");
+            if (lf >= 0) { sys3(24 /*dup3*/, lf, 1, 0); sys3(24, lf, 2, 0); }
+            char *ba[2]; ba[0] = (char *)"/binder_probe"; ba[1] = 0;
+            char *be[2]; be[0] = (char *)"PATH=/"; be[1] = 0;
+            sys3(SYS_execve, (i64)"/binder_probe", (i64)ba, (i64)be);
+            sys1(SYS_exit, 0);
+        }
+        mlog("binder probe pid", pid);
+    }
+''' + anchor
+assert anchor in s
+s = s.replace(anchor, extra, 1)
+
+# ---- 3) post-mount stat checks for chroot view (/usr/system/bin/*)
+anchor2 = '    /* static binaries (H7 init) ignore LD_PRELOAD; make any reboot() syscall'
+assert anchor2 in s
+chk = '''    /* post-mount stat checks: chroot /usr view of key binaries */
+    {
+        const char *paths[3];
+        paths[0] = "/usr/system/bin/param";
+        paths[1] = "/usr/system/bin/samgr";
+        paths[2] = "/usr/system/bin/hwnffserver";
+        for (int i = 0; i < 3; i++) {
+            char sb[128];
+            for (int k = 0; k < 128; k++) sb[k] = 0;
+            i64 r = sys4(79 /*SYS_newfstatat*/, AT_FDCWD, (i64)paths[i], (i64)sb, 0);
+            mlog(paths[i], r);
+            status_log("stat2", r);
+        }
+    }
+''' + anchor2
+s = s.replace(anchor2, chk, 1)
+p.write_text(s)
+print("v66 written")
+PY
+grep -n 'h7.a\|h7.b\|binder_probe\|stat2' "$H/h7_preinit_v66.c" | head

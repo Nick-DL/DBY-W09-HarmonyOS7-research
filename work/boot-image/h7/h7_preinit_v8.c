@@ -1,0 +1,489 @@
+/*
+ * H7 direct second-stage launcher (aarch64 static, no libc) for DBY-W09.
+ *
+ * Instead of handing PID1 to the donor init_early (whose switch_root throws away
+ * our helper mounts), this builds the complete H7 root itself and execs the
+ * second-stage init directly:
+ *
+ *   /usr  = overlayfs(lower=H7 system EROFS, upper=tmpfs)  -> writable root
+ *   /usr/{vendor,chip_prod,sys_prod,cust} = donor EROFS images
+ *   /usr/{proc,sys}  = proc/sysfs
+ *   /usr/dev         = tmpfs (writable) + /dev/unix/socket/hilogInput fake
+ *                      hilog server so the OH init's HiLog logs can be captured
+ *   /usr/data        = f2fs data.img      /usr/metadata = ext4 metadata.img
+ *   /usr/log         = physical cache ext4 (reused)
+ *
+ * A child process runs the fake hilog server and dumps received datagrams to
+ * /mnt/cache/h7-bringup/hilog.bin (raw) + printable runs into the misc ring.
+ * Then PID1 chroots to /usr and execs /bin/init --second-stage.
+ */
+typedef long i64;
+
+#define AT_FDCWD (-100)
+#define O_RDONLY 0
+#define O_WRONLY 1
+#define O_RDWR 2
+#define O_CREAT 0100
+#define O_TRUNC 01000
+#define O_NONBLOCK 04000
+#define SEEK_SET 0
+#define O_DIRECTORY 040000
+
+#define S_IFCHR 0020000
+#define S_IFBLK 0060000
+
+#define MS_RDONLY 1
+#define LOOP_SET_FD 0x4C00
+
+#define LINUX_REBOOT_MAGIC1 0xfee1deadUL
+#define LINUX_REBOOT_MAGIC2 672274793UL
+#define LINUX_REBOOT_CMD_RESTART 0x01234567UL
+
+#define AF_UNIX 1
+#define SOCK_DGRAM 2
+#define SOL_SOCKET 1
+#define SO_PASSCRED 16
+
+static inline i64 sys6(long n, i64 a, i64 b, i64 c, i64 d, i64 e, i64 f) {
+    register i64 x8 asm("x8") = n;
+    register i64 x0 asm("x0") = a;
+    register i64 x1 asm("x1") = b;
+    register i64 x2 asm("x2") = c;
+    register i64 x3 asm("x3") = d;
+    register i64 x4 asm("x4") = e;
+    register i64 x5 asm("x5") = f;
+    asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x5) : "memory");
+    return x0;
+}
+static inline i64 sys4(long n, i64 a, i64 b, i64 c, i64 d) { return sys6(n, a, b, c, d, 0, 0); }
+static inline i64 sys3(long n, i64 a, i64 b, i64 c) { return sys6(n, a, b, c, 0, 0, 0); }
+static inline i64 sys1(long n, i64 a) { return sys6(n, a, 0, 0, 0, 0, 0); }
+
+#define SYS_read 63
+#define SYS_write 64
+#define SYS_openat 56
+#define SYS_close 57
+#define SYS_lseek 62
+#define SYS_mknodat 33
+#define SYS_mkdirat 34
+#define SYS_mount 40
+#define SYS_ioctl 29
+#define SYS_fsync 82
+#define SYS_sync 81
+#define SYS_clone 220
+#define SYS_execve 221
+#define SYS_reboot 142
+#define SYS_nanosleep 101
+#define SYS_exit 93
+#define SYS_getpid 172
+#define SYS_dup3 24
+#define SYS_unlinkat 35
+#define SYS_fchmodat 53
+#define SYS_chroot 51
+#define SYS_chdir 49
+#define SYS_socket 198
+#define SYS_bind 200
+#define SYS_recvfrom 207
+#define SYS_setsockopt 208
+
+#define SIGCHLD 17
+
+static i64 makedev(i64 maj, i64 min) { return (min & 0xff) | ((maj & 0xfff) << 8) | ((i64)(min & ~0xff) << 12); }
+static i64 slen(const char *s) { i64 n = 0; while (s[n]) n++; return n; }
+
+static long kfd = -1, mfd = -1;
+static i64 moff = 65536 + 32;
+
+static void klog(const char *s) { if (kfd >= 0) sys3(SYS_write, kfd, (i64)s, slen(s)); }
+static void dec(char *b, int *i, i64 v) {
+    if (v < 0) { b[(*i)++] = '-'; v = -v; }
+    char t[20]; int n = 0;
+    if (v == 0) t[n++] = '0';
+    while (v > 0) { t[n++] = '0' + (v % 10); v /= 10; }
+    while (n > 0) b[(*i)++] = t[--n];
+}
+static void mlog(const char *tag, i64 val) {
+    if (mfd < 0) return;
+    char line[200]; int i = 0;
+    while (*tag && i < 150) line[i++] = *tag++;
+    if (val != -999) { line[i++] = ' '; line[i++] = '='; line[i++] = ' '; dec(line, &i, val); }
+    line[i++] = '\n';
+    sys3(SYS_lseek, mfd, moff, SEEK_SET);
+    sys3(SYS_write, mfd, (i64)line, i);
+    moff += i;
+    if (moff > 65536 + 30720) moff = 65536 + 32;
+    sys1(SYS_fsync, mfd);
+}
+static void logboth(const char *s) {
+    klog(s);
+    sys3(SYS_write, 1, (i64)s, slen(s));
+}
+static void logboth_dec(const char *pfx, i64 v) {
+    char b[160]; int i = 0;
+    while (*pfx) b[i++] = *pfx++;
+    dec(b, &i, v); b[i++] = '\n'; b[i] = 0;
+    logboth(b);
+}
+static void sleep_ms(i64 ms) { i64 ts[2]; ts[0] = ms / 1000; ts[1] = (ms % 1000) * 1000000L; sys6(SYS_nanosleep, (i64)ts, 0, 0, 0, 0, 0); }
+static void sleep_s(i64 s) { sleep_ms(s * 1000); }
+
+static int open_rd(const char *p) { return (int)sys6(SYS_openat, AT_FDCWD, (i64)p, O_RDONLY, 0, 0, 0); }
+static int open_wr(const char *p) { return (int)sys6(SYS_openat, AT_FDCWD, (i64)p, O_WRONLY | O_CREAT | O_TRUNC, 0644, 0, 0); }
+static int open_dir(const char *p) { return (int)sys6(SYS_openat, AT_FDCWD, (i64)p, O_RDONLY | O_DIRECTORY, 0, 0, 0); }
+
+/* persistent text ring in misc spare area [1 MiB, 1.5 MiB) */
+#define RING_BASE 1048576LL
+#define RING_SIZE 524288LL
+static i64 ring_pos = RING_BASE;
+static void ring_write(const char *data, i64 len) {
+    if (mfd < 0 || len <= 0) return;
+    if (ring_pos + len > RING_BASE + RING_SIZE) {
+        ring_pos = RING_BASE;
+        sys3(SYS_lseek, mfd, ring_pos, SEEK_SET);
+        sys3(SYS_write, mfd, (i64)"\n===RING-WRAP===\n", 17);
+        ring_pos += 17;
+    }
+    sys3(SYS_lseek, mfd, ring_pos, SEEK_SET);
+    sys3(SYS_write, mfd, (i64)data, len);
+    ring_pos += len;
+}
+static void ring_flush(void) { if (mfd >= 0) sys1(SYS_fsync, mfd); }
+
+static void reboot_system(void) {
+    logboth("H7DS: rebooting to normal system\n");
+    if (mfd >= 0) sys1(SYS_fsync, mfd);
+    sys1(SYS_sync, 0);
+    sys4(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2, LINUX_REBOOT_CMD_RESTART, 0);
+    for (;;) sleep_s(30);
+}
+static void early_deadman(i64 seconds) {
+    i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+    if (pid != 0) return;
+    while (seconds > 0) { sleep_s(5); seconds -= 5; }
+    sys1(SYS_sync, 0);
+    sys4(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2, LINUX_REBOOT_CMD_RESTART, 0);
+    sys1(SYS_exit, 0);
+}
+static void mknod_hardcoded(const char *node, i64 maj, i64 min, i64 flags) {
+    sys4(SYS_mknodat, AT_FDCWD, (i64)node, flags, makedev(maj, min));
+}
+
+static i64 attach_loop(int num, const char *backing) {
+    char node[40], spp[96], buf[32];
+    int i = 0;
+    const char *pre = "/dev/loop"; while (*pre) node[i++] = *pre++;
+    if (num >= 10) { node[i++] = '0' + num / 10; node[i++] = '0' + num % 10; }
+    else node[i++] = '0' + num;
+    node[i] = 0;
+    i = 0;
+    const char *s1 = "/sys/class/block/loop"; while (*s1) spp[i++] = *s1++;
+    if (num >= 10) { spp[i++] = '0' + num / 10; spp[i++] = '0' + num % 10; }
+    else spp[i++] = '0' + num;
+    const char *s2 = "/dev"; while (*s2) spp[i++] = *s2++;
+    spp[i] = 0;
+    int fd = open_rd(spp);
+    if (fd < 0) { mlog("loop sysfs missing", num); return -10; }
+    i64 n = sys3(SYS_read, fd, (i64)buf, 31);
+    sys1(SYS_close, fd);
+    if (n <= 0) return -11;
+    buf[n] = 0;
+    i64 maj = 0, min = 0; int seg = 0;
+    for (i64 k = 0; k < n; k++) {
+        char ch = buf[k];
+        if (ch == ':') { seg = 1; continue; }
+        if (ch < '0' || ch > '9') break;
+        if (!seg) maj = maj * 10 + (ch - '0');
+        else min = min * 10 + (ch - '0');
+    }
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/dev", 0755);
+    sys4(SYS_mknodat, AT_FDCWD, (i64)node, S_IFBLK | 0600, makedev(maj, min));
+    int bfd = open_rd(backing);
+    if (bfd < 0) { mlog("open backing FAIL", bfd); return -1; }
+    int lfd = (int)sys6(SYS_openat, AT_FDCWD, (i64)node, O_RDWR, 0, 0, 0);
+    if (lfd < 0) { mlog("open loop FAIL", lfd); sys1(SYS_close, bfd); return -2; }
+    i64 r = sys4(SYS_ioctl, lfd, LOOP_SET_FD, bfd, 0);
+    sys1(SYS_close, lfd);
+    sys1(SYS_close, bfd);
+    return r;
+}
+
+/* ------------ fake hilog server: receive OH HiLog datagrams ------------- */
+static void hilog_catcher(int sock, int dumpfd) {
+    struct sockaddr_un {
+        unsigned short sun_family;
+        char sun_path[108];
+    };
+    int one = 1;
+    sys6(SYS_setsockopt, sock, SOL_SOCKET, SO_PASSCRED, (i64)&one, 4, 0);
+    for (;;) {
+        char buf[8192];
+        i64 n = sys6(SYS_recvfrom, sock, (i64)buf, 8192, 0, 0, 0);
+        if (n <= 0) { sleep_ms(50); continue; }
+        if (dumpfd >= 0) {
+            char hdr[64]; int i = 0;
+            hdr[i++] = '['; dec(hdr, &i, n); hdr[i++] = ']'; hdr[i++] = '\n';
+            sys3(SYS_write, dumpfd, (i64)hdr, i);
+            sys3(SYS_write, dumpfd, (i64)buf, n);
+            sys3(SYS_write, dumpfd, (i64)"\n", 1);
+            sys1(SYS_fsync, dumpfd);
+        }
+        /* printable-run extraction into the persistent misc ring */
+        char txt[4096]; int k = 0; int run = 0;
+        for (i64 j = 0; j < n && k < 4000; j++) {
+            unsigned char c = (unsigned char)buf[j];
+            int pr = (c >= 32 && c < 127) || c == '\t';
+            if (pr) { txt[k++] = (char)c; run++; }
+            else if (c == '\n') { if (run >= 3) txt[k++] = '\n'; else txt[k++] = ' '; run = 0; }
+            else { if (run >= 3) txt[k++] = ' '; run = 0; }
+        }
+        txt[k++] = '\n';
+        ring_write(txt, k);
+        ring_flush();
+    }
+}
+
+/* logger: kmsg capture + snapshots (paths on the cache fs) */
+static void logger_child(const char *km_path, const char *snap_path) {
+    int in = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0, 0, 0);
+    int out = open_wr(km_path);
+    int snap = open_wr(snap_path);
+    int proc = open_dir("/proc");
+    if (in >= 0) sys3(SYS_lseek, in, 0, SEEK_SET);
+    i64 elapsed_ms = 0;
+    while (elapsed_ms < 180000) {
+        if (in >= 0) {
+            for (;;) {
+                char b[4096];
+                i64 n = sys3(SYS_read, in, (i64)b, 4096);
+                if (n <= 0) break;
+                if (out >= 0) sys3(SYS_write, out, (i64)b, n);
+            }
+            if (out >= 0) sys1(SYS_fsync, out);
+        }
+        if (elapsed_ms % 2000 == 0 && snap >= 0) {
+            char b[4096];
+            const char *items[4] = {"mounts", "1/comm", "1/cmdline", "1/status"};
+            const char *tags[4] = {"=== MOUNTS ===", "=== PID1 COMM ===", "=== PID1 CMDLINE ===", "=== PID1 STATUS ==="};
+            for (int it = 0; it < 4; it++) {
+                sys3(SYS_write, snap, (i64)tags[it], slen(tags[it]));
+                int fd = proc >= 0 ? (int)sys6(SYS_openat, proc, (i64)items[it], O_RDONLY, 0, 0, 0) : -1;
+                if (fd < 0) { sys3(SYS_write, snap, (i64)" <fail>", 7); }
+                else {
+                    for (;;) {
+                        i64 n = sys3(SYS_read, fd, (i64)b, 4095);
+                        if (n <= 0) break;
+                        sys3(SYS_write, snap, (i64)b, n);
+                        if (n < 4095) break;
+                    }
+                    sys1(SYS_close, fd);
+                }
+                sys3(SYS_write, snap, (i64)"\n", 1);
+            }
+            sys1(SYS_fsync, snap);
+        }
+        sleep_ms(100);
+        elapsed_ms += 100;
+    }
+    sys1(SYS_sync, 0);
+    sys4(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2, LINUX_REBOOT_CMD_RESTART, 0);
+    sys1(SYS_exit, 0);
+}
+
+static i64 mount_retry(const char *src, const char *tgt, const char *fstype, i64 flags, const char *data, const char *tag) {
+    i64 r = -1;
+    for (int i = 0; i < 3; i++) {
+        r = sys6(SYS_mount, (i64)src, (i64)tgt, (i64)fstype, flags, (i64)data, 0);
+        if (r == 0) break;
+        sleep_ms(200);
+    }
+    mlog(tag, r);
+    return r;
+}
+
+void _start(void) {
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/dev", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt", 0755);
+
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/console", S_IFCHR | 0600, makedev(5, 1));
+    {
+        int cons = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/console", O_RDWR, 0, 0, 0);
+        if (cons >= 0) {
+            if (cons != 0) { sys3(SYS_dup3, cons, 0, 0); sys1(SYS_close, cons); }
+            sys3(SYS_dup3, 0, 1, 0);
+            sys3(SYS_dup3, 0, 2, 0);
+        }
+    }
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/kmsg", S_IFCHR | 0600, makedev(1, 11));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/misc", S_IFBLK | 0600, makedev(8, 4));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/null", S_IFCHR | 0666, makedev(1, 3));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/zero", S_IFCHR | 0666, makedev(1, 5));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/random", S_IFCHR | 0666, makedev(1, 8));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/urandom", S_IFCHR | 0666, makedev(1, 9));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/tty", S_IFCHR | 0666, makedev(5, 0));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/ptmx", S_IFCHR | 0666, makedev(5, 2));
+    mknod_hardcoded("/dev/access_token_id", 10, 46, S_IFCHR | 0666);
+    mknod_hardcoded("/dev/dsm", 10, 254, S_IFCHR | 0600);
+    mknod_hardcoded("/dev/dubai", 10, 11, S_IFCHR | 0660);
+    mknod_hardcoded("/dev/hw_random", 10, 183, S_IFCHR | 0440);
+    mknod_hardcoded("/dev/device-mapper", 10, 236, S_IFCHR | 0600);
+    mknod_hardcoded("/dev/ashmem", 10, 54, S_IFCHR | 0666);
+    mknod_hardcoded("/dev/ion", 10, 62, S_IFCHR | 0666);
+
+    kfd = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/kmsg", O_WRONLY, 0, 0, 0);
+    mfd = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/misc", O_RDWR, 0, 0, 0);
+    mlog("h7-direct-secondstage start pid", sys1(SYS_getpid, 0));
+
+    ring_write("=== RING INIT DS ===\n", 21);
+    ring_flush();
+
+    if (mfd >= 0) {
+        char zero[1024];
+        for (int z = 0; z < 1024; z++) zero[z] = 0;
+        sys3(SYS_lseek, mfd, 0, SEEK_SET);
+        i64 w = sys3(SYS_write, mfd, (i64)zero, 1024);
+        sys1(SYS_fsync, mfd);
+        mlog("bcb clear", w);
+    }
+    early_deadman(180);
+    mlog("deadman-armed", 180);
+
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/proc", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/sys", 0755);
+    sys6(SYS_mount, (i64)"proc", (i64)"/proc", (i64)"proc", 0, 0, 0);
+    sys6(SYS_mount, (i64)"sysfs", (i64)"/sys", (i64)"sysfs", 0, 0, 0);
+
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/cache", 0755);
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/sda10", S_IFBLK | 0600, makedev(8, 10));
+    mlog("mount cache", mount_retry("/dev/sda10", "/mnt/cache", "ext4", 0, 0, "mount cache"));
+    int lf = -1;
+    if (mfd >= 0) {
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/cache/h7-bringup", 0755);
+        lf = open_wr("/mnt/cache/h7-bringup/h7-ds.log");
+        if (lf >= 0) {
+            if (lf != 1) { sys3(SYS_dup3, lf, 1, 0); sys1(SYS_close, lf); }
+            sys3(SYS_dup3, 1, 2, 0);
+        }
+    }
+    logboth("H7DS: direct second-stage launcher start\n");
+
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/data", 0755);
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/sda40", S_IFBLK | 0600, makedev(259, 24));
+    mlog("mount data", mount_retry("/dev/sda40", "/mnt/data", "f2fs", 0, 0, "mount data"));
+
+    mlog("loop0", attach_loop(0, "/mnt/data/h7-port-test-store/system.img"));
+    logboth("H7DS: loop0 done\n");
+    mlog("loop1", attach_loop(1, "/mnt/data/h7-port-test-store/donor2/vendor.img"));
+    logboth("H7DS: loop1 done\n");
+    mlog("loop2", attach_loop(2, "/mnt/data/h7-port-test-store/donor2/chip_prod.img"));
+    logboth("H7DS: loop2 done\n");
+    mlog("loop3", attach_loop(3, "/mnt/data/h7-port-test-store/donor2/sys_prod.img"));
+    logboth("H7DS: loop3 done\n");
+    mlog("loop4", attach_loop(4, "/mnt/data/h7-port-test-store/cust.img"));
+    logboth("H7DS: loop4 done\n");
+    mlog("loop5(data)", attach_loop(5, "/mnt/data/h7-port-test-store/data.img"));
+    mlog("loop6(meta)", attach_loop(6, "/mnt/data/h7-port-test-store/metadata.img"));
+
+    /* /usr overlay */
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/sysro", 0755);
+    mlog("mount sysro", mount_retry("/dev/loop0", "/mnt/sysro", "erofs", MS_RDONLY, 0, "mount sysro"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl", 0755);
+    mlog("mount ovl tmpfs", mount_retry("tmpfs", "/mnt/ovl", "tmpfs", 0, "size=256m,mode=0755", "mount ovl"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/upper", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/work", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr", 0755);
+    i64 r = mount_retry("overlay", "/usr", "overlay", 0,
+                        "lowerdir=/mnt/sysro,upperdir=/mnt/ovl/upper,workdir=/mnt/ovl/work", "usr overlay");
+    if (r != 0) {
+        r = mount_retry("/dev/loop0", "/usr", "erofs", MS_RDONLY, 0, "usr erofs");
+    }
+    logboth("H7DS: /usr ready\n");
+
+    /* donor trees + basic fs under /usr */
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/vendor", 0755);
+    mlog("mount vendor", mount_retry("/dev/loop1", "/usr/vendor", "erofs", MS_RDONLY, 0, "mount vendor"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/chip_prod", 0755);
+    mlog("mount chip_prod", mount_retry("/dev/loop2", "/usr/chip_prod", "erofs", MS_RDONLY, 0, "mount chip_prod"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/sys_prod", 0755);
+    mlog("mount sys_prod", mount_retry("/dev/loop3", "/usr/sys_prod", "erofs", MS_RDONLY, 0, "mount sys_prod"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/cust", 0755);
+    mlog("mount cust", mount_retry("/dev/loop4", "/usr/cust", "erofs", MS_RDONLY, 0, "mount cust"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/proc", 0755);
+    mlog("mount uproc", mount_retry("proc", "/usr/proc", "proc", 0, 0, "mount uproc"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/sys", 0755);
+    mlog("mount usys", mount_retry("sysfs", "/usr/sys", "sysfs", 0, 0, "mount usys"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev", 0755);
+    mlog("mount udev", mount_retry("tmpfs", "/usr/dev", "tmpfs", 0, "size=64m,mode=0755", "mount udev"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/tmp", 0755);
+    mlog("mount utmp", mount_retry("tmpfs", "/usr/tmp", "tmpfs", 0, "size=64m,mode=0777", "mount utmp"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/data", 0755);
+    mlog("mount udata", mount_retry("/dev/loop5", "/usr/data", "f2fs", 0, 0, "mount udata"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/metadata", 0755);
+    mlog("mount umeta", mount_retry("/dev/loop6", "/usr/metadata", "ext4", 0, 0, "mount umeta"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/log", 0755);
+    mlog("mount ulog", mount_retry("/dev/sda10", "/usr/log", "ext4", 0, 0, "mount ulog"));
+
+    /* fake hilog socket inside the new root */
+    int sock = -1, dumpfd = -1;
+    {
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev/unix", 0777);
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev/unix/socket", 0777);
+        struct sockaddr_un {
+            unsigned short sun_family;
+            char sun_path[108];
+        } sa;
+        for (int i = 0; i < (int)sizeof(sa); i++) ((char *)&sa)[i] = 0;
+        sa.sun_family = AF_UNIX;
+        const char *p = "/usr/dev/unix/socket/hilogInput";
+        int j = 0; while (p[j]) { sa.sun_path[j] = p[j]; j++; }
+        sock = (int)sys3(SYS_socket, AF_UNIX, SOCK_DGRAM, 0);
+        mlog("hilog socket fd", sock);
+        if (sock >= 0) {
+            sys3(SYS_unlinkat, AT_FDCWD, (i64)p, 0);
+            i64 br = sys3(SYS_bind, sock, (i64)&sa, sizeof(sa));
+            mlog("hilog bind", br);
+            sys4(SYS_fchmodat, AT_FDCWD, (i64)p, 0222, 0);
+            dumpfd = open_wr("/mnt/cache/h7-bringup/hilog.bin");
+            mlog("hilog dump fd", dumpfd);
+        }
+    }
+    if (sock >= 0) {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { hilog_catcher(sock, dumpfd); sys1(SYS_exit, 0); }
+        mlog("hilog catcher pid", pid);
+        sys1(SYS_close, sock);
+        if (dumpfd >= 0) sys1(SYS_close, dumpfd);
+    }
+
+    /* logger child */
+    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { logger_child("/mnt/cache/h7-bringup/h7-kmsg-ds.txt", "/mnt/cache/h7-bringup/h7-snap-ds.txt"); sys1(SYS_exit, 0); }
+        mlog("logger pid", pid);
+    }
+
+    ring_write("=== CHROOT TO /usr ===\n", 23);
+    ring_flush();
+
+    /* chroot and exec the H7 second-stage init as PID1 */
+    {
+        i64 cr = sys1(SYS_chroot, (i64)"/usr");
+        mlog("chroot", cr);
+        sys1(SYS_chdir, (i64)"/");
+        char *argv[4];
+        argv[0] = (char *)"/bin/init";
+        argv[1] = (char *)"--second-stage";
+        argv[2] = (char *)"20000000";
+        argv[3] = 0;
+        char *envp[3];
+        envp[0] = (char *)"PATH=/system/bin:/vendor/bin:/bin:/sbin";
+        envp[1] = (char *)"HOME=/";
+        envp[2] = 0;
+        logboth("H7DS: exec /bin/init --second-stage\n");
+        sys3(SYS_execve, (i64)"/bin/init", (i64)argv, (i64)envp);
+    }
+    mlog("exec second-stage FAILED", -999);
+    logboth("H7DS: exec second-stage FAILED\n");
+    reboot_system();
+    sys1(SYS_exit, 0);
+    for (;;) sleep_s(60);
+}

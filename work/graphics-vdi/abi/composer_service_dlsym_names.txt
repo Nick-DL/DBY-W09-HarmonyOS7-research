@@ -1,0 +1,73 @@
+CommitTunnelLayer
+Create SharedMemQueueMeta failed,  meta_ is nullptr
+CreateLayer
+CreateResponser
+CreateVirtualDisplay
+DestroyLayer
+DestroyVirtualDisplay
+EnableHardwareCursorStats
+FastPresent
+GetAvalidReadSize, meta_ is nullptr.
+GetAvalidWriteSize, meta_ is nullptr.
+GetCmdReply
+GetDisplayBacklight
+GetDisplayCapability
+GetDisplayClientTargetProperty
+GetDisplayCompChange
+GetDisplayConnectionType
+GetDisplayIdentificationData
+GetDisplayMode
+GetDisplayPowerStatus
+GetDisplayProperty
+GetDisplayReleaseFence
+GetDisplaySupportedColorGamuts
+GetDisplaySupportedModes
+GetDisplaySupportedModesExt
+GetDisplayVBlankPeriod
+GetDisplayVCPFeature
+GetHDRCapabilityInfos
+GetHardwareCursorStats
+GetLayerColor
+GetPanelPowerStatus
+GetResponser
+GetSize, meta_ is nullptr.
+GetSupportLayerType
+GetSupportedLayerPerFrameParameterKey
+InitCmdRequest
+InitReply
+InitSMQInfo
+LoadVdiAdapter
+LoadVdiSo
+PrepareParallelResponser
+RegDisplayVBlankCallback
+RegDisplayVBlankIdleCallback
+RegHotPlugCallback
+RegHwcEventCallback
+RegRefreshCallback
+RegSeamlessChangeCallback
+SetClientBufferCacheCount
+SetDisplayActiveRegion
+SetDisplayBacklight
+SetDisplayClientBuffer:%s data.devId:%d, data.buffer->fd:%d, data.seqNo:%d, fd:%d
+SetDisplayClientBuffer:%{public}s data.devId:%{public}d, data.buffer->fd:%{public}d, data.seqNo:%{public}d, fd:%{public}d
+SetDisplayClientCrop
+SetDisplayColorGamut
+SetDisplayConstraint failed with ret = %{public}d
+SetDisplayMode
+SetDisplayModeAsync
+SetDisplayOverlayResolution
+SetDisplayPerFrameParameter
+SetDisplayPowerStatus
+SetDisplayProperty
+SetDisplayVCPFeature
+SetDisplayVsyncEnabled
+SetLayerBuffer: %{public}s data.devId: %{public}d data.layerId: %{public}d, data.buffer->fd:%{public}d, data.seqNo:%{public}d handle.fd:%{public}d, fd:%{public}d
+SetLayerBuffer:%s data.devId:%d, data.layerId:%d, data.buffer->fd:%d, data.seqNo:%d, fd:%d
+SetLayerPerFrameParameter
+SetTunnelLayerBuffer
+SetTunnelLayerId
+SetTunnelLayerPosition
+SetTunnelLayerProperty
+SetVirtualDisplayBuffer
+SetupDeviceUnpack
+UpdateHardwareCursor

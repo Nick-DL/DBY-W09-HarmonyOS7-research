@@ -1,0 +1,566 @@
+# H7 kernel-facing node families (from WKI-W10 binaries+configs)
+
+## /dev families (count = number of referencing files)
+- /dev/block  count=334  bin=[atcmdserver,oeminfo_nvme_server] cfg=[init.KirinT93B.cfg,oeminfo_nvme.cfg]
+- /dev/urandom  count=316  bin=[hdcd,hiperf] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/unix  count=105  bin=[hisecd,libstp_shared.so] cfg=[faultloggerd.cfg]
+- /dev/null  count=77  bin=[bftpd,cupsfilter] cfg=[cups-files.conf,netmanager_base.cfg]
+- /dev/random  count=57  bin=[hdcd,hiperf] cfg=[ueventd.config]
+- /dev/input  count=44  bin=[bms_animation,init] cfg=[init.hw_charger.cfg,ueventd.config]
+- /dev/console  count=37  bin=[init,paramshell] cfg=[]
+- /dev/memcg  count=37  bin=[hdf_default.hcb,appspawndf.cfg] cfg=[aptouch_daemon.cfg,composer_host.cfg]
+- /dev/kmsg  count=36  bin=[init,remount] cfg=[hilogd.cfg,kdump_resize.cfg]
+- /dev/cpuctl  count=33  bin=[CameraDaemon.cfg,CameraDaemon.cfg] cfg=[CameraDaemon.cfg,init.camera.container.rc]
+- /dev/tty  count=32  bin=[init,sh] cfg=[ueventd.config]
+- /dev/graphics  count=30  bin=[libdisplayengine_module.so,libdisplay_composer_vdi_impl.z.so] cfg=[ueventd.config,init.hw_charger.cfg]
+- /dev/bus  count=29  bin=[libaudio_primary_impl.z.so,libusb_ddk_host.z.so] cfg=[ueventd.config,init.usb.cfg]
+- /dev/dma_heap  count=29  bin=[lib_camerabuffer.so,libippsvefw.so] cfg=[ueventd.config]
+- /dev/mapper  count=29  bin=[init,mount.ntfs] cfg=[]
+- /dev/snd  count=29  bin=[alsa_interface.so,audio.usb.default.so] cfg=[ueventd.config,ueventd.config]
+- /dev/appvcom#  count=28  bin=[atcmdserver,hignss_1105_ohos] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/cpuset  count=24  bin=[CameraDaemon.cfg,CameraDaemon.cfg] cfg=[CameraDaemon.cfg,init.camera.container.rc]
+- /dev/ashmem  count=23  bin=[libhistreamer_codec_filters.z.so,libhistreamer_plugin_base.z.so] cfg=[ueventd.config,ueventd.config]
+- /dev/bbox  count=21  bin=[init,updater_binary_lite] cfg=[hiview.cfg]
+- /dev/binder  count=21  bin=[init,ueventd] cfg=[ueventd.config]
+- /dev/dri  count=21  bin=[init,ueventd] cfg=[ueventd.config]
+- /dev/frz  count=21  bin=[init,isulad] cfg=[iSulad.cfg,resource_schedule_service.cfg]
+- /dev/functionfs  count=20  bin=[libusb_ddk_device.z.so,init] cfg=[]
+- /dev/oeminfo  count=18  bin=[oeminfo_nvme_server,libfacsignedapi_shared.so] cfg=[oeminfo_nvme.cfg]
+- /dev/access_token_id  count=16  bin=[init,libaccesstoken_manager_service.z.so] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/memory_latency  count=15  bin=[libaudio.npu.so,libcamera_daemon.so] cfg=[hiai_server.cfg,ueventd.config]
+- /dev/cgroup  count=14  bin=[init,isulad] cfg=[]
+- /dev/hisi_perf_ctrl  count=14  bin=[libcamera_daemon.so,libgameservice_server.z.so] cfg=[init.KirinT93B.cfg]
+- /dev/pts  count=14  bin=[init,pppd] cfg=[]
+- /dev/shm  count=13  bin=[isulad,lxc-attach] cfg=[memmgrservice.cfg]
+- /dev/cpu  count=10  bin=[CameraDaemon.cfg,CameraDaemon.cfg] cfg=[CameraDaemon.cfg,CameraDaemon.cfg]
+- /dev/__parameters__  count=9  bin=[init,secure_space_data_mgr] cfg=[]
+- /dev/security_info  count=9  bin=[updater_binary_lite,libactivation_lock_service.z.so] cfg=[ueventd.config]
+- /dev/zero  count=9  bin=[growisofs,storage_daemon] cfg=[ueventd.config]
+- /dev/dma_reclaim  count=8  bin=[init,libavc_encoder.z.so] cfg=[memmgrservice.cfg]
+- /dev/hifi_misc  count=8  bin=[libCustAudio.so,libaudio.hal.effect.so] cfg=[ueventd.config]
+- /dev/ptmx  count=8  bin=[begetctl,hdcd] cfg=[ueventd.config]
+- /dev/efuse  count=7  bin=[atcmdserver,libefuse_app.so] cfg=[ueventd.config]
+- /dev/npu_direct  count=7  bin=[libai_fmk_hcl_model_runtime_server.so,libai_fmk_server.so] cfg=[hiai_server.cfg]
+- /dev/xpm  count=7  bin=[claw_sandbox,dsmm] cfg=[]
+- /dev/audio_misc  count=6  bin=[libCustAudio.so,libCustAudioUtils.so] cfg=[audio_driver.cfg]
+- /dev/boot_partition  count=6  bin=[libpartition_slot_manager_override.z.so,init] cfg=[ueventd.config]
+- /dev/cross  count=6  bin=[anco_audio,libservicebroker_audio.z.so] cfg=[]
+- /dev/factory  count=6  bin=[atcmdserver,libcommunication.so] cfg=[atcmdserver.normal.cfg]
+- /dev/fd  count=6  bin=[growisofs,isulad] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/nor_agent#  count=6  bin=[atcmdserver,libhw_factory.so] cfg=[]
+- /dev/npu#  count=6  bin=[libai_fmk_hcl_model_runtime_server.so,libai_fmk_server.so] cfg=[hiai_server.cfg]
+- /dev/pids  count=6  bin=[init,libappspawn_ace.z.so] cfg=[appspawn.cfg,appspawn.cfg]
+- /dev/signal_hub  count=6  bin=[atcmdserver,libbt_bluetooth.z.so] cfg=[ueventd.config]
+- /dev/fuse  count=5  bin=[mount.ntfs,storage_daemon] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/hvgr#  count=5  bin=[counters_gather,libmaleoon_v300.so] cfg=[init.KirinT93B.cfg]
+- /dev/hwbt  count=5  bin=[oam_hisi,start_connectivity_bisheng_ohos] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/hwgnss  count=5  bin=[hignss_1105_ohos,hignss_110x_ohos] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/srandom  count=5  bin=[updater_firmware,libcrypto_openssl.z.so] cfg=[]
+- /dev/tun  count=5  bin=[start_connectivity_hi1105_ohos,libbt_bluetooth.z.so] cfg=[init_start_connectivity_hi1105_ohos.cfg,bluetooth_service.cfg]
+- /dev/urandomfailed  count=5  bin=[updater_binary_lite,updater_firmware] cfg=[]
+- /dev/workingset  count=5  bin=[init,libexec_common_plugin.z.so] cfg=[init.sched.cfg]
+- /dev/ai_model_ctl  count=4  bin=[libai_fmk_executor.so,libai_fmk_server.so] cfg=[ueventd.config]
+- /dev/bboxdevice  count=4  bin=[init,libcheckpoint.z.so] cfg=[]
+- /dev/code_sign  count=4  bin=[key_enable,libhmos_cust_init.z.so] cfg=[]
+- /dev/dec  count=4  bin=[claw_sandbox,libappspawn_sandbox.z.so] cfg=[]
+- /dev/hkids  count=4  bin=[claw_sandbox,libdevice_health_attestation_service.z.so] cfg=[security_guard.cfg]
+- /dev/hwir  count=4  bin=[start_connectivity_bisheng_ohos,start_connectivity_hi1105_ohos] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/hwrng  count=4  bin=[updater_firmware,libcrypto_openssl.z.so] cfg=[]
+- /dev/loop  count=4  bin=[lxc-attach,lxc-start] cfg=[]
+- /dev/loop-control  count=4  bin=[lxc-attach,lxc-start] cfg=[]
+- /dev/mqueue  count=4  bin=[isulad,lxc-attach] cfg=[]
+- /dev/mtd#  count=4  bin=[atcmdserver,hignss_1105_ohos] cfg=[blue_host_ext.cfg]
+- /dev/nfc_dg  count=4  bin=[libnfc_hal_impl_t001.z.so,libnfc_hal_impl_t100.z.so] cfg=[ueventd.config]
+- /dev/offload_dsp_route  count=4  bin=[liboffline_record_algo.z.so,librecord_post_edit.z.so] cfg=[ueventd.config]
+- /dev/smart_lpc_dev  count=4  bin=[libigs_subscribe_service.so,liblpc_vendor.z.so] cfg=[]
+- /dev/sysload  count=4  bin=[libeventloggerso.z.so,libmemmgrservice.z.so] cfg=[xpower.cfg]
+- /dev/ttyHwGS#  count=4  bin=[atcmdserver,updater_binary_lite] cfg=[ueventd.config,data_rescue_service.cfg]
+- /dev/urandomlibrary  count=4  bin=[updater_binary_lite,updater_firmware] cfg=[]
+- /dev/.lxc-mounts  count=3  bin=[lxc-attach,lxc-start] cfg=[]
+- /dev/aae_gfx  count=3  bin=[libanimation.z.so,libhiof.z.so] cfg=[ueventd.config]
+- /dev/aae_resource  count=3  bin=[libanimation.z.so,libhiof.z.so] cfg=[ueventd.config]
+- /dev/audio_wakeup_track  count=3  bin=[libwakeup_engine.z.so,libaudio_service.z.so] cfg=[audio_driver.cfg]
+- /dev/code_decrypt  count=3  bin=[libcode_protect_clone_services.z.so,libcode_protect_mgr.z.so] cfg=[code_crypto.cfg]
+- /dev/deviceboxID  count=3  bin=[atcmdserver,libExpandSmartpakit.so] cfg=[audio_driver.cfg]
+- /dev/dvd  count=3  bin=[dvd+rw-format,dvd+rw-mediainfo] cfg=[]
+- /dev/flicker  count=3  bin=[libcamera_daemon.so,libhdi_sensor_impl.z.so] cfg=[sensor_extra.cfg]
+- /dev/gfx_builtin  count=3  bin=[libdisplay_composer_vdi_impl.z.so,libdss_enhance.z.so] cfg=[ueventd.config]
+- /dev/hda  count=3  bin=[genisoimage,ntfslabel] cfg=[]
+- /dev/hidraw  count=3  bin=[audio.accessory.default.so,libaccessory_data_control_service_1.0.z.so] cfg=[ueventd.config]
+- /dev/hw_nfc_tag  count=3  bin=[libnfc_tag_hal_impl_t001.z.so,libnfc_tag_hal_impl_t002.z.so] cfg=[connected_nfc_driver.cfg]
+- /dev/hwbfgexcp  count=3  bin=[hignss_1105_ohos,hignss_110x_ohos] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/nbd  count=3  bin=[lxc-attach,lxc-start] cfg=[]
+- /dev/ppp  count=3  bin=[pppd,libnetsys_native_manager.z.so] cfg=[]
+- /dev/rbd  count=3  bin=[lxc-attach,lxc-start] cfg=[]
+- /dev/rfvcom  count=3  bin=[atcmdserver,libbalong-ril.z.so] cfg=[riladapter_host.cfg]
+- /dev/sdc  count=3  bin=[libcamera_daemon.so,libgnss_higeo_mgr_1106.so] cfg=[sensor_extra.cfg]
+- /dev/sg  count=3  bin=[genisoimage,growisofs] cfg=[ueventd.config]
+- /dev/smart_ithermal_ctrl  count=3  bin=[libgamesched.so,libperfhub.so] cfg=[init.KirinT93B.cfg]
+- /dev/smartpakit  count=3  bin=[atcmdserver,libExpandSmartpakit.so] cfg=[audio_driver.cfg,ueventd.config]
+- /dev/socket  count=3  bin=[hdcd,libbt_bluetooth.z.so] cfg=[]
+- /dev/stavcom  count=3  bin=[atcmdserver,libsatellite-ril.z.so] cfg=[riladapter_host.cfg]
+- /dev/system_heap#  count=3  bin=[liblinx_vendor.so,libdisplay_buffer_vdi_impl.z.so] cfg=[ueventd.config]
+- /dev/tc_private  count=3  bin=[teecd,libcadaemon.z.so] cfg=[teecd.cfg]
+- /dev/thp  count=3  bin=[libafehalW543AI1510.so,libafehalW558AI1500.so] cfg=[touchscreen.cfg]
+- /dev/ttyHW#  count=3  bin=[atcmdserver,libsatellite-ril.z.so] cfg=[riladapter_host.cfg]
+- /dev/ttyUSB#  count=3  bin=[atcmdserver,libril_vendor.z.so] cfg=[]
+- /dev/uhid  count=3  bin=[start_connectivity_hi1105_ohos,libbt_bluetooth.z.so] cfg=[ueventd.config]
+- /dev/video  count=3  bin=[libperipheral_camera_v4l2_adapter.z.so,libusb_camera_v4l2_adapter.z.so] cfg=[ueventd.config]
+- /dev/ac_thermal  count=2  bin=[atcmdserver,libperfhub.so] cfg=[init.KirinT93B.cfg]
+- /dev/actr  count=2  bin=[liblogin.so,libtls_default.so] cfg=[]
+- /dev/audio_gpio_ctl  count=2  bin=[libCustAudio.so,libExpandSmartpakit.so] cfg=[audio_driver.cfg]
+- /dev/cam_buf  count=2  bin=[lib_camerabuffer.so,libcamera_daemon.so] cfg=[ueventd.config]
+- /dev/cdroms  count=2  bin=[genisoimage,wodim] cfg=[]
+- /dev/check_usbmode  count=2  bin=[libusb_port_interface_service_2.0.z.so,libusb_host_interface_service_2.0.z.so] cfg=[]
+- /dev/chrKmsgPlat  count=2  bin=[libchrlog.z.so,libcommunicationchr.z.so] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/ddr_sanecheck  count=2  bin=[mmem,storage_info] cfg=[ueventd.config]
+- /dev/dpu_cmdlist  count=2  bin=[libdisplay_composer_vdi_impl.z.so,libdss_enhance.z.so] cfg=[init.camera.container.rc,init.camera.container.rc]
+- /dev/dsp_cog_misc  count=2  bin=[audio.primary.hisi.so,liblpc_vendor.z.so] cfg=[ueventd.config]
+- /dev/encaps  count=2  bin=[init,libappspawn_common.z.so] cfg=[]
+- /dev/flo  count=2  bin=[liblinx_vendor.so,lib_cpuboost.so] cfg=[]
+- /dev/flp  count=2  bin=[hignss_110x_ohos,lib_lpfence_common.z.so] cfg=[ueventd.config]
+- /dev/gfx_dp  count=2  bin=[libdisplay_composer_vdi_impl.z.so,libdss_enhance.z.so] cfg=[ueventd.config]
+- /dev/gfx_offline  count=2  bin=[libdisplay_composer_vdi_impl.z.so,libdss_enhance.z.so] cfg=[init.camera.container.rc,init.camera.container.rc]
+- /dev/haptics  count=2  bin=[libhdi_vibrator_impl.z.so,libsensor_extra_interfaces_service_1.0.z.so] cfg=[vibrator_init.cfg,ueventd.config]
+- /dev/hd  count=2  bin=[genisoimage,wodim] cfg=[]
+- /dev/hda#  count=2  bin=[ntfsfix,ntfslabel] cfg=[]
+- /dev/hi#xx_eeprom  count=2  bin=[atcmdserver,libnb_mac.z.so] cfg=[blue_host_ext.cfg]
+- /dev/hicrypto  count=2  bin=[libhicrypto_ccz_shared.so,libhicrypto_oeminfo_shared.so] cfg=[hicrypto.cfg]
+- /dev/hiprost#  count=2  bin=[libcamera_daemon.so] cfg=[ueventd.config]
+- /dev/hwfm  count=2  bin=[start_connectivity_bisheng_ohos,start_connectivity_hi1105_ohos] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/hwgnss_me  count=2  bin=[hignss_1105_ohos,hignss_110x_ohos] cfg=[init_start_connectivity_mp17c_ohos.cfg]
+- /dev/hwsle  count=2  bin=[start_connectivity_bisheng_ohos,start_connectivity_mp17c_ohos] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_mp17c_ohos.cfg]
+- /dev/ide  count=2  bin=[genisoimage,wodim] cfg=[]
+- /dev/input_mt_wrapper  count=2  bin=[libhw_touchscreen.default.so,libthp_v3.so] cfg=[touchscreen.cfg]
+- /dev/iolimit  count=2  bin=[libexec_common_plugin.z.so,libio_sched_plugin.z.so] cfg=[init.sched.cfg]
+- /dev/ipp_core  count=2  bin=[libippsvefw.so,libhiar_acc_service.z.so] cfg=[ueventd.config]
+- /dev/l#bus_latency  count=2  bin=[libcamera_daemon.so,libai_runtime.so] cfg=[ueventd.config]
+- /dev/lcd_cdm  count=2  bin=[libdisplay_composer_vdi_impl.z.so,libdss_enhance.z.so] cfg=[]
+- /dev/mali#  count=2  bin=[libmemmgrservice.z.so,librgm_manager_kits.z.so] cfg=[graphic.cfg,graphic.cfg]
+- /dev/memory_throughput  count=2  bin=[libvoipprocessing.so,libvoipprocessing_dl.so] cfg=[ueventd.config]
+- /dev/net  count=2  bin=[ip,libnetsys_controller.z.so] cfg=[]
+- /dev/npu_freq_dnlimit  count=2  bin=[libai_runtime.so,libgewusvc_model.so] cfg=[hiai_server.cfg]
+- /dev/pn#x  count=2  bin=[libnfc_hal_impl_t001.z.so,libnfc_hal_impl_t101.z.so] cfg=[]
+- /dev/qos_sched_ctrl  count=2  bin=[libtag_sched_plugin.z.so,libtask_controller.z.so] cfg=[init.sched.cfg,qos_manager_ext.cfg]
+- /dev/scd  count=2  bin=[genisoimage,wodim] cfg=[]
+- /dev/scsi  count=2  bin=[genisoimage,wodim] cfg=[]
+- /dev/soundtrigger_lp_pcm_drv_udk  count=2  bin=[libsoundtrigger_soc_adapter.so,libsoundtrigger_soc_watch_adapter.so] cfg=[]
+- /dev/soundtrigger_socdsp_lp_pcm_drv  count=2  bin=[libsoundtrigger_soc_adapter.so,libsoundtrigger_soc_watch_adapter.so] cfg=[ueventd.config]
+- /dev/tc_ns_client  count=2  bin=[teecd,libcadaemon.z.so] cfg=[teecd.cfg,ueventd.config]
+- /dev/ts_aft_get_info  count=2  bin=[libhw_touchscreen.default.so,libthpinterface.so] cfg=[]
+- /dev/tts  count=2  bin=[libserial.z.so] cfg=[]
+- /dev/ttyS#  count=2  bin=[hdcd,libjerryscript_shared_not_lite.z.so] cfg=[]
+- /dev/ucollection  count=2  bin=[libthermal_aware_plugin.z.so,libucollection_utility.z.so] cfg=[hiview.cfg]
+- /dev/ufs_freespace_state  count=2  bin=[libimage_enhance_client.so,libimage_process_engine.so] cfg=[init.KirinT93B.cfg]
+- /dev/urandomOnce  count=2  bin=[libgewurt_base.so,liboffice_parse_ffi.so] cfg=[]
+- /dev/usb_accessory  count=2  bin=[libusb_device_interface_service_2.1.z.so,libusbservice.z.so] cfg=[]
+- /dev/vcodec_vdec  count=2  bin=[libmhc_backend.so,libvdec.core.so] cfg=[ueventd.config]
+- /dev/vcodec_venc  count=2  bin=[hdf_default.hcb,libvenc.core.so] cfg=[ueventd.config]
+- /dev/.ueventd_trigger_done  count=1  bin=[ueventd] cfg=[]
+- /dev/CHNPTY#  count=1  bin=[atcmdserver] cfg=[]
+- /dev/__kmsg__  count=1  bin=[libf2fs.z.so] cfg=[]
+- /dev/act  count=1  bin=[libvsc.so] cfg=[]
+- /dev/adsp_misc  count=1  bin=[libsmartpakit.so] cfg=[]
+- /dev/aloadC  count=1  bin=[libasound.so] cfg=[]
+- /dev/aloadSEQ  count=1  bin=[libasound.so] cfg=[]
+- /dev/amax_dev  count=1  bin=[libwifi_enhance_interface.z.so] cfg=[ueventd.config]
+- /dev/ana_hs  count=1  bin=[audio.custom.so] cfg=[]
+- /dev/ana_hs_core  count=1  bin=[audio.custom.so] cfg=[]
+- /dev/aod  count=1  bin=[libaod_service.z.so] cfg=[ueventd.config]
+- /dev/appvcom  count=1  bin=[libbalong-ril.z.so] cfg=[]
+- /dev/appvcomLOG  count=1  bin=[atcmdserver] cfg=[ueventd.config]
+- /dev/ar  count=1  bin=[libhdi_ar_impl.z.so] cfg=[hdf_peripheral.cfg]
+- /dev/arandom  count=1  bin=[libqpdf.z.so] cfg=[]
+- /dev/audio_cognition  count=1  bin=[liblpc_vendor.z.so] cfg=[]
+- /dev/audio_dsp_pcm_udk  count=1  bin=[alsa_interface_dynamic.so] cfg=[]
+- /dev/auth_ctrl  count=1  bin=[libtask_controller.z.so] cfg=[init.sched.cfg,qos_manager_ext.cfg]
+- /dev/binder_info  count=1  bin=[libprocess_relation_manager_service.z.so] cfg=[init.sched.cfg]
+- /dev/binder_record  count=1  bin=[libsuspend_manager_service.z.so] cfg=[init.sched.cfg]
+- /dev/ble_channel  count=1  bin=[libhdi_contexthub_ble_impl.z.so] cfg=[ueventd.config]
+- /dev/blkio  count=1  bin=[hilogd] cfg=[hisecd.cfg,isplogcat.cfg]
+- /dev/bmm_report  count=1  bin=[libscene_recognize_ext_plugin.z.so] cfg=[init.KirinT93B.cfg]
+- /dev/cam_sync  count=1  bin=[libcamera_daemon.so] cfg=[ueventd.config]
+- /dev/cdrom  count=1  bin=[wodim] cfg=[]
+- /dev/cdrw  count=1  bin=[wodim] cfg=[]
+- /dev/codec_check  count=1  bin=[audio.extension.so] cfg=[]
+- /dev/codec_hifi_misc  count=1  bin=[libdsp_ctl.so] cfg=[ueventd.config]
+- /dev/communication  count=1  bin=[libcommunication.so] cfg=[]
+- /dev/cpld_ctl_dev  count=1  bin=[libcamera_daemon.so] cfg=[]
+- /dev/cpu_dma_latency  count=1  bin=[libperfhub.so] cfg=[ueventd.config]
+- /dev/cpu_hts  count=1  bin=[libmhc_backend.so] cfg=[mhcserver.cfg]
+- /dev/crypto  count=1  bin=[libhicrypto_oeminfo_shared.so] cfg=[]
+- /dev/cuse  count=1  bin=[libfuse.z.so] cfg=[]
+- /dev/dev_jpu  count=1  bin=[libjpeg_vdi_impl.z.so] cfg=[ueventd.config]
+- /dev/display_engine_hub  count=1  bin=[libdisplayengine_module.so] cfg=[ueventd.config]
+- /dev/display_sharemem_map  count=1  bin=[libdisplayengine_module.so] cfg=[]
+- /dev/dpa_reset  count=1  bin=[libbalong-ril.z.so] cfg=[]
+- /dev/dpm_ldm  count=1  bin=[libxpowerservice.z.so] cfg=[xpower.cfg]
+- /dev/dsm  count=1  bin=[libCustAsd.so] cfg=[init.camera.container.rc,init.camera.container.rc]
+- /dev/dsp_extend_misc  count=1  bin=[audio.primary.hisi.so] cfg=[ueventd.config]
+- /dev/dsp_extend_misc_  count=1  bin=[audio.primary.hisi.so] cfg=[]
+- /dev/dsp_udk_extend_misc_  count=1  bin=[audio.primary.hisi.so] cfg=[]
+- /dev/dubai  count=1  bin=[libxpowerservice.z.so] cfg=[xpower.cfg]
+- /dev/dvdrw  count=1  bin=[wodim] cfg=[]
+- /dev/edp_panel  count=1  bin=[libdisplayengine_module.so] cfg=[]
+- /dev/ext_sensorhub  count=1  bin=[libhdi_extshb_channel.z.so] cfg=[]
+- /dev/fbex_cmd  count=1  bin=[storage_daemon] cfg=[]
+- /dev/fbex_uece  count=1  bin=[storage_daemon] cfg=[]
+- /dev/fbex_uece_enhance  count=1  bin=[libdevice_health_attestation_service.z.so] cfg=[init.KirinT93B.cfg]
+- /dev/ffts  count=1  bin=[libffrt_acc.so] cfg=[mhcserver.cfg]
+- /dev/ffts_sched  count=1  bin=[libffrt.so] cfg=[mhcserver.cfg]
+- /dev/fingerprint  count=1  bin=[libfingerprint_algo.z.so] cfg=[fingerprint.cfg]
+- /dev/fingerprinthub  count=1  bin=[libfingerprint_algo.z.so] cfg=[fingerprint.cfg]
+- /dev/fingerprinthub_ud  count=1  bin=[libfingerprint_algo.z.so] cfg=[fingerprint.cfg]
+- /dev/full  count=1  bin=[libasound.so] cfg=[ueventd.config]
+- /dev/hdf  count=1  bin=[libhdf_utils.z.so] cfg=[]
+- /dev/hidraw#  count=1  bin=[libthp_v3.so] cfg=[]
+- /dev/hifi_reset#  count=1  bin=[libbalong-ril.z.so] cfg=[]
+- /dev/hisi_mdfx  count=1  bin=[libMdfxClient.z.so] cfg=[ueventd.config]
+- /dev/hisi_thermal_ctrl  count=1  bin=[libxpowerservice.z.so] cfg=[init.KirinT93B.cfg]
+- /dev/hisp  count=1  bin=[libai_runtime.so] cfg=[hiai_server.cfg]
+- /dev/hksdr  count=1  bin=[libsecurityaudit_napi.z.so] cfg=[]
+- /dev/hts  count=1  bin=[libxpu_switch_service.so] cfg=[mhcserver.cfg]
+- /dev/hwbfgdbg  count=1  bin=[oam_hisi] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/hwgtexcp  count=1  bin=[oam_hisi] cfg=[]
+- /dev/hwlog_dubai  count=1  bin=[libxpowerservice.z.so] cfg=[xpower.cfg]
+- /dev/hwmeexcp  count=1  bin=[oam_hisi] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_mp17c_ohos.cfg]
+- /dev/hwmeoam  count=1  bin=[oam_hisi] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_mp17c_ohos.cfg]
+- /dev/hwwifiexcp  count=1  bin=[oam_hisi] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_hi1105_ohos.cfg]
+- /dev/iolimit_ufs_status  count=1  bin=[libio_sched_plugin.z.so] cfg=[init.KirinT93B.cfg]
+- /dev/isp_log  count=1  bin=[isplogcat] cfg=[isplogcat.cfg,ueventd.config]
+- /dev/iwc_flicker  count=1  bin=[libcamera_daemon.so] cfg=[]
+- /dev/kgsl-#d#  count=1  bin=[libmemdataplugin.z.so] cfg=[]
+- /dev/log  count=1  bin=[ld-musl-aarch64.so.1] cfg=[]
+- /dev/log_drv  count=1  bin=[libai_drv_dlog.so] cfg=[hiai_server.cfg]
+- /dev/lperf  count=1  bin=[processdump] cfg=[faultloggerd.cfg]
+- /dev/lushan  count=1  bin=[light_sensor] cfg=[sensor_extra.cfg]
+- /dev/madapt  count=1  bin=[libbalong-ril.z.so] cfg=[]
+- /dev/media  count=1  bin=[libcamera_daemon.so] cfg=[]
+- /dev/mem  count=1  bin=[libvdec.core.so] cfg=[ueventd.config]
+- /dev/memory_throughput_up_threshold  count=1  bin=[libgamesched.so] cfg=[ueventd.config]
+- /dev/misc  count=1  bin=[mount.ntfs] cfg=[]
+- /dev/mlpshub  count=1  bin=[libmlps_service.z.so] cfg=[ueventd.config]
+- /dev/modem#_reset  count=1  bin=[libbalong-ril.z.so] cfg=[]
+- /dev/motionhub  count=1  bin=[libhdi_motion_impl.z.so] cfg=[hdf_peripheral.cfg]
+- /dev/muteled  count=1  bin=[libwireless_hid_accessory_manager_ability.z.so] cfg=[init.KirinT93B.cfg,ueventd.config]
+- /dev/network_latency  count=1  bin=[libframe_aware_plugin.z.so] cfg=[]
+- /dev/newhvgr#  count=1  bin=[libsquid.so] cfg=[]
+- /dev/nn_dsp_route  count=1  bin=[libaudio.npu.so] cfg=[ueventd.config]
+- /dev/npu  count=1  bin=[libai_drv_device.so] cfg=[]
+- /dev/npu_freq_uplimit  count=1  bin=[libai_runtime.so] cfg=[hiai_server.cfg]
+- /dev/npu_manager  count=1  bin=[libai_drv_device.so] cfg=[hiai_server.cfg]
+- /dev/nve#  count=1  bin=[oeminfo_nvme_server] cfg=[init.KirinT93B.cfg,oeminfo_nvme.cfg]
+- /dev/nvme#  count=1  bin=[atcmdserver] cfg=[]
+- /dev/p#  count=1  bin=[libnfc_hal_impl_t100.z.so] cfg=[]
+- /dev/parport  count=1  bin=[libbackend.z.so] cfg=[]
+- /dev/pdump  count=1  bin=[faultloggerd] cfg=[faultloggerd.cfg]
+- /dev/pn#  count=1  bin=[libnfc_hal_impl_t100.z.so] cfg=[ueventd.config]
+- /dev/policy.#  count=1  bin=[libload_policy.z.so] cfg=[]
+- /dev/product_id  count=1  bin=[libhmos_custom_init_update.z.so] cfg=[]
+- /dev/prof_drv  count=1  bin=[libai_drv_profiling.so] cfg=[hiai_server.cfg]
+- /dev/pty  count=1  bin=[pppd] cfg=[]
+- /dev/ptyXX  count=1  bin=[xl2tpd] cfg=[]
+- /dev/pvled  count=1  bin=[libcamera_daemon.so] cfg=[ueventd.config]
+- /dev/pvshield  count=1  bin=[libcamera_daemon.so] cfg=[]
+- /dev/qualcomm_cmux  count=1  bin=[atcmdserver] cfg=[]
+- /dev/randomfailed  count=1  bin=[libgewurt_base.so] cfg=[]
+- /dev/randompoll  count=1  bin=[libgewurt_base.so] cfg=[]
+- /dev/raw  count=1  bin=[growisofs] cfg=[]
+- /dev/rawctl  count=1  bin=[growisofs] cfg=[]
+- /dev/rfkill  count=1  bin=[libwpa.z.so] cfg=[]
+- /dev/root  count=1  bin=[libf2fs.z.so] cfg=[]
+- /dev/rszn  count=1  bin=[libuwb_hal_impl_rszn.z.so] cfg=[ueventd.config]
+- /dev/rtc  count=1  bin=[libtime_system_ability.z.so] cfg=[]
+- /dev/scene_ctrl  count=1  bin=[libmaleoon_v300.so] cfg=[ueventd.config]
+- /dev/sched_fus_group_ctrl  count=1  bin=[libtask_controller.z.so] cfg=[]
+- /dev/sched_thermal_report  count=1  bin=[libperfhub.so] cfg=[init.KirinT93B.cfg]
+- /dev/sda  count=1  bin=[mount.ntfs] cfg=[]
+- /dev/sda#  count=1  bin=[mount.ntfs] cfg=[]
+- /dev/sensorhub  count=1  bin=[libhdi_sensor_impl.z.so] cfg=[hdf_peripheral.cfg]
+- /dev/smc  count=1  bin=[libkernel_collector_sg.z.so] cfg=[]
+- /dev/soundtrigger_dma_drv  count=1  bin=[libsoundtrigger_codec_adapter.so] cfg=[ueventd.config]
+- /dev/soundtrigger_pcm_drv_udk  count=1  bin=[libsoundtrigger_soc_normal_adapter.so] cfg=[]
+- /dev/soundtrigger_socdsp_pcm_drv  count=1  bin=[libsoundtrigger_soc_normal_adapter.so] cfg=[ueventd.config]
+- /dev/stdin  count=1  bin=[toybox] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/storage  count=1  bin=[libf2fs.z.so] cfg=[]
+- /dev/stune  count=1  bin=[hilogd] cfg=[hisecd.cfg,accountmgr.cfg]
+- /dev/swing_dev  count=1  bin=[libigs_subscribe_service.so] cfg=[ueventd.config]
+- /dev/sysevent  count=1  bin=[libadft.z.so] cfg=[]
+- /dev/tc_ns_secure_space_container  count=1  bin=[secure_space_data_mgr] cfg=[teecd.cfg]
+- /dev/teelog  count=1  bin=[tlogcat] cfg=[tlogcat.cfg]
+- /dev/ts_aft_set_info  count=1  bin=[libhw_touchscreen.default.so] cfg=[]
+- /dev/tty-via  count=1  bin=[atcmdserver] cfg=[]
+- /dev/tty#  count=1  bin=[toybox] cfg=[ueventd.config]
+- /dev/ttyACM#  count=1  bin=[atcmdserver] cfg=[]
+- /dev/ttyAMA#  count=1  bin=[atcmdserver] cfg=[]
+- /dev/ttyC  count=1  bin=[sh] cfg=[]
+- /dev/ttyS  count=1  bin=[libserial.z.so] cfg=[ueventd.config]
+- /dev/tui_kbd  count=1  bin=[atcmdserver] cfg=[]
+- /dev/uburma  count=1  bin=[liburma.so] cfg=[]
+- /dev/ufs_total_vpc  count=1  bin=[libfile_system_service.z.so] cfg=[init.KirinT93B.cfg]
+- /dev/uinput  count=1  bin=[libevdev.z.so] cfg=[ueventd.config]
+- /dev/usb-ffs  count=1  bin=[hdcd] cfg=[init.KirinT93B.usb.cfg]
+- /dev/usb_audio_common  count=1  bin=[audio.custom.so] cfg=[]
+- /dev/usb_custom_uevent  count=1  bin=[libusb_device_interface_service_2.1.z.so] cfg=[]
+- /dev/usbdev  count=1  bin=[libusb_shared.z.so] cfg=[]
+- /dev/usbfn  count=1  bin=[libusb_ddk_device.z.so] cfg=[]
+- /dev/vab_ufs_status  count=1  bin=[libsys_installer.z.so] cfg=[init.KirinT93B.cfg]
+- /dev/voice_proxy_ctl_dev  count=1  bin=[audio.custom.so] cfg=[]
+- /dev/voice_proxy_extdev  count=1  bin=[libdcall_manager_service_1.0.z.so] cfg=[]
+- /dev/voice_proxy_fusion  count=1  bin=[libvpeer.z.so] cfg=[ueventd.config]
+- /dev/wakeup  count=1  bin=[audio.extension.so] cfg=[]
+- /dev/wakeup_report  count=1  bin=[audio.extension.so] cfg=[]
+- /dev/watchdog  count=1  bin=[watchdog_service] cfg=[ueventd.config]
+- /dev/wireless_dev  count=1  bin=[libbt_bluetooth.z.so] cfg=[]
+- /dev/wszj  count=1  bin=[libuwb_hal_impl_wszj.z.so] cfg=[ueventd.config]
+- /dev/xdep_acc_ctrl  count=1  bin=[libtask_controller.z.so] cfg=[]
+- /dev/xdep_infer_ctrl  count=1  bin=[libtask_controller.z.so] cfg=[]
+- /dev/HDF  count=0  bin=[] cfg=[ueventd.config]
+- /dev/aae_cmdlist  count=0  bin=[] cfg=[ueventd.config]
+- /dev/acpuddr_link_governor_level  count=0  bin=[] cfg=[init.KirinT93B.cfg]
+- /dev/appvcomAMC  count=0  bin=[] cfg=[ueventd.config]
+- /dev/avs  count=0  bin=[] cfg=[ueventd.config]
+- /dev/btdev  count=0  bin=[] cfg=[ueventd.config]
+- /dev/btusb#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/cam_buf#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/char  count=0  bin=[] cfg=[multimodalinput.cfg]
+- /dev/cxd#x-i#c  count=0  bin=[] cfg=[ueventd.config]
+- /dev/ddr_info  count=0  bin=[] cfg=[ueventd.config]
+- /dev/dev_mgr  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/dev_nve#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/dig_hs_power  count=0  bin=[] cfg=[audio_driver.cfg]
+- /dev/dsp_extend_misc_#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/ffts_pmu  count=0  bin=[] cfg=[mhcserver.cfg]
+- /dev/fscklogs  count=0  bin=[] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/gdc  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hdf_audio_capture  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_audio_control  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_audio_render  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_disp  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_dsoftbus  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_input_event  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hdf_input_event#  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_input_host  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_kevent  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_light  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_misc_vibrator  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdf_sensor_manager_ap  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdfwifi  count=0  bin=[] cfg=[hdf_peripheral.cfg]
+- /dev/hdmi  count=0  bin=[] cfg=[ueventd.config]
+- /dev/heca_misc_dev  count=0  bin=[] cfg=[init.KirinT93B.cfg]
+- /dev/hi_mipi  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hi_mipi_tx  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hi_tde  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hiprost  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hw_bfm  count=0  bin=[] cfg=[init.hw_battery.cfg]
+- /dev/hw_soundtrigger_uevent  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hwbinder  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hwdps  count=0  bin=[] cfg=[init.KirinT93B.cfg]
+- /dev/hwexcp  count=0  bin=[] cfg=[init_start_connectivity_hi1105_ohos.cfg]
+- /dev/hwlog_exception  count=0  bin=[] cfg=[hiview_engine.cfg]
+- /dev/hwlog_jank  count=0  bin=[] cfg=[ueventd.config]
+- /dev/hwoff_find  count=0  bin=[] cfg=[init_start_connectivity_bisheng_ohos.cfg,init_start_connectivity_mp17c_ohos.cfg]
+- /dev/i#c-  count=0  bin=[] cfg=[ueventd.config]
+- /dev/input_mt_wrapper#  count=0  bin=[] cfg=[touchscreen.cfg]
+- /dev/iomcu_di  count=0  bin=[] cfg=[ueventd.config]
+- /dev/ion  count=0  bin=[] cfg=[ueventd.config]
+- /dev/isp_dev  count=0  bin=[] cfg=[ueventd.config]
+- /dev/jpeg  count=0  bin=[] cfg=[ueventd.config]
+- /dev/lpphub  count=0  bin=[] cfg=[init.KirinT93B.cfg]
+- /dev/match  count=0  bin=[] cfg=[ueventd.config]
+- /dev/medi#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/mmz_userdev  count=0  bin=[] cfg=[ueventd.config]
+- /dev/mpp_service  count=0  bin=[] cfg=[ueventd.config,hdf_peripheral.cfg]
+- /dev/photo  count=0  bin=[] cfg=[ueventd.config]
+- /dev/pmsg#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/rect  count=0  bin=[] cfg=[ueventd.config]
+- /dev/rga  count=0  bin=[] cfg=[ueventd.config,hdf_peripheral.cfg]
+- /dev/rgn  count=0  bin=[] cfg=[ueventd.config]
+- /dev/rtc#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/rtk_btusb  count=0  bin=[] cfg=[ueventd.config]
+- /dev/sched_rtg_ctrl  count=0  bin=[] cfg=[init.sched.cfg,qos_manager_ext.cfg]
+- /dev/sensorhub_lake  count=0  bin=[] cfg=[init.KirinT93B.cfg]
+- /dev/sil#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/stderr  count=0  bin=[] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/stdout  count=0  bin=[] cfg=[init.hw_charger.cfg,init.cfg]
+- /dev/stpbt  count=0  bin=[] cfg=[ueventd.config]
+- /dev/swing_dbg_dev  count=0  bin=[] cfg=[ueventd.config]
+- /dev/sys  count=0  bin=[] cfg=[ueventd.config]
+- /dev/thp#  count=0  bin=[] cfg=[touchscreen.cfg]
+- /dev/ttyACM  count=0  bin=[] cfg=[ueventd.config]
+- /dev/ttyUSB  count=0  bin=[] cfg=[ueventd.config]
+- /dev/v#l  count=0  bin=[] cfg=[ueventd.config,multimodalinput.cfg]
+- /dev/v#l-subdev#  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vb  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vdec  count=0  bin=[] cfg=[ueventd.config]
+- /dev/venc  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vgs  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vi  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vide#  count=0  bin=[] cfg=[ueventd.config,hdf_peripheral.cfg]
+- /dev/vinput  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vndbinder  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vo  count=0  bin=[] cfg=[ueventd.config]
+- /dev/vpss  count=0  bin=[] cfg=[ueventd.config]
+
+## /sys/kernel entries
+- /sys/kernel/debug  count=53
+- /sys/kernel/metacrypt  count=51
+- /sys/kernel/eas  count=34
+- /sys/kernel/tracing  count=17
+- /sys/kernel/hungtask  count=6
+- /sys/kernel/sim  count=6
+- /sys/kernel/cgroup  count=3
+- /sys/kernel/mm  count=3
+- /sys/kernel/xdep  count=3
+- /sys/kernel/btf  count=2
+- /sys/kernel/dma_pool  count=2
+- /sys/kernel/virt_to_phys  count=2
+- /sys/kernel/notes  count=1
+- /sys/kernel/perfhub  count=1
+- /sys/kernel/phase  count=1
+- /sys/kernel/tui  count=1
+
+## /sys/fs entries
+- /sys/fs/bpf  count=47
+- /sys/fs/cgroup  count=45
+- /sys/fs/hmfs  count=23
+- /sys/fs/selinux  count=21
+- /sys/fs/ext4  count=4
+- /sys/fs/hmdfs  count=4
+- /sys/fs/fuse  count=1
+- /sys/fs/unix.rs  count=1
+- /sys/fs/pstore  count=0
+
+## /sys/class entries (top 40)
+- /sys/class/hw_power  count=207
+- /sys/class/power_supply  count=136
+- /sys/class/devfreq  count=71
+- /sys/class/graphics  count=65
+- /sys/class/sensors  count=56
+- /sys/class/hw_thermal  count=38
+- /sys/class/thermal  count=31
+- /sys/class/ap_sensor  count=21
+- /sys/class/leds  count=20
+- /sys/class/net  count=16
+- /sys/class/gfx_builtin  count=14
+- /sys/class/hw_typec  count=14
+- /sys/class/camerafs  count=10
+- /sys/class/hw_echub  count=9
+- /sys/class/kk_sensor  count=9
+- /sys/class/switch  count=7
+- /sys/class/backlight  count=5
+- /sys/class/dual_role_usb  count=5
+- /sys/class/block  count=4
+- /sys/class/dual_role_pd  count=4
+- /sys/class/gfx_dp  count=4
+- /sys/class/hw_usb  count=4
+- /sys/class/ithermal  count=4
+- /sys/class/mmc_host  count=4
+- /sys/class/pca953x  count=4
+- /sys/class/scsi_generic  count=4
+- /sys/class/rtc  count=3
+- /sys/class/tty  count=3
+- /sys/class/extisp_mgr  count=2
+- /sys/class/hisi_usb_class  count=2
+- /sys/class/hw_antenna  count=2
+- /sys/class/input  count=2
+- /sys/class/laser  count=2
+- /sys/class/sar_sensor  count=2
+- /sys/class/adc  count=1
+- /sys/class/android_usb  count=1
+- /sys/class/boot_partition  count=1
+- /sys/class/dpin  count=1
+- /sys/class/gadget_usb  count=1
+- /sys/class/hw_cable_in  count=1
+
+## keyword hits (sample)
+- access_token: /dev/access_token_id(16)
+- adsp: /dev/adsp_misc(1)
+- ashmem: /dev/ashmem(21), /proc/ashmem_process_info(5), /dev/ashmem/CursorWindow(1)
+- binder: /dev/binder(21), /sys/kernel/debug/binder/failed_transaction_log(2), /sys/kernel/debug/binder/state(2)
+- block: /dev/block/(24), /dev/block/by-name/userdata(24), /sys/block/(24)
+- bpf: /sys/fs/bpf(5), /sys/fs/bpf/netsys/maps(2), /sys/fs/bpf/netsys/maps/app_uid_if_stats_map(2)
+- bt: /dev/hwbt(5), /proc/device-tree/audio_hw_config/audio_capability/virtual_btn_support(1), /proc/device-tree/audio_hw_config/bt_voice_hifi_support(1)
+- cgroup: /sys/fs/cgroup(12), /dev/cgroup(5), /proc/self/cgroup(5)
+- console: /dev/console(34), /dev/console:console(3), /sys/class/tty/console/active(1)
+- cpufreq: /sys/devices/system/cpu/cpufreq/policy(5), /sys/devices/system/cpu/cpufreq/policy1/scaling_max_freq(4), /sys/devices/system/cpu/cpufreq/policy2/scaling_max_freq(4)
+- devfreq: /sys/class/devfreq/ddrfreq/cur_freq(9), /sys/class/devfreq/gpufreq/cur_freq(5), /sys/class/devfreq/gpufreq/max_freq(5)
+- dma_heap: /dev/dma_heap(19), /dev/dma_heap/(4), /dev/dma_heap/system_heap(4)
+- dpu: /dev/graphics/dpu_res(6), /dev/dpu_cmdlist(2), /sys/class/graphics/dpu_res/ddr_freq(2)
+- dsp: /dev/offload_dsp_route(4), /proc/device-tree/audio_hw_config/hifi_info/dsp_enable_mode(3), /dev/dsp_cog_misc(2)
+- fb0: /sys/class/graphics/fb0/lcd_model(12), /sys/class/graphics/fb0/panel_info(6), /dev/graphics/fb0(4)
+- fuse: /dev/efuse(7), /dev/fuse(5), /dev/misc/fuse(1)
+- gfx: /dev/aae_gfx(3), /dev/gfx_builtin(3), /sys/class/gfx_builtin/gfx_builtin/brightness(3)
+- gpio: /dev/audio_gpio_ctl(2), /sys/nfc/gpio_ese_irq(1), /sys/nfc/gpio_ese_reset(1)
+- graphics: /dev/graphics(19), /sys/class/graphics/fb0/lcd_model(12), /dev/graphics/dpu_res(6)
+- hdf: /dev/hdf/(1), /dev/HDF(0), /dev/hdf_audio_capture(0)
+- hungtask: /sys/kernel/hungtask/userlist(6), /sys/kernel/hungtask/enable(0), /sys/kernel/hungtask/monitorlist(0)
+- i2c: /sys/bus/i2c/devices/0-006b/name(1), /sys/bus/i2c/devices/4-0057/ndef_ldn_at(1), /sys/bus/i2c/devices/4-0057/ndef_ldn_mmi(1)
+- iomcu: /dev/iomcu_di(0)
+- ion: /dev/functionfs(19), /proc/device-tree/singleap_wifionly/is_wifionly(12), /proc/transaction_proc(12)
+- isp: /sys/class/extisp_mgr/extisp_type_dev/extisp_type(2), /sys/devices/system/cpu/cpufreq/policy0/schedutil/above_hispeed_delay(2), /sys/devices/system/cpu/cpufreq/policy0/schedutil/go_hispeed_load(2)
+- jpeg: /dev/jpeg(0)
+- key: /dev/urandomlibrary/std/src/sys/unix/thread_local_key.rstoo(4), /dev/cpuctl/key-background/cpu.boost(2), /dev/block/by-name/ai_model/large_model_key.json(1)
+- kgsl: /dev/kgsl-3d0(1)
+- kmsg: /dev/kmsg(36), /dev/chrKmsgPlat(2), /dev/__kmsg__(1)
+- loop: /dev/block/loop(5), /dev/loop(4), /dev/loop-control(4)
+- mali: /dev/mali0(2), /sys/devices/platform/fed40000.mali/core_mask(1), /sys/kernel/debug/mali0/ctx/(1)
+- media: /dev/media(1), /sys/media/(1), /dev/media0(0)
+- mmz: /dev/mmz_userdev(0)
+- mpp: /dev/mpp_service(0)
+- net: /sys/class/net/(12), /proc/net/dev(7), /proc/sys/net/ipv6/conf/(6)
+- nve: /dev/nve0(1), /dev/dev_nve0(0), /sys/module/hisi_nve/parameters/nve(0)
+- oeminfo: /dev/oeminfo/oinv(9), /dev/oeminfo/oeminfo_nvm(8), /dev/block/bootdevice/by-name/oeminfo(1)
+- perf: /dev/hisi_perf_ctrl(14), /dev/memcg/perf_sensitive/cgroup.procs(3), /dev/lperf(1)
+- pmsg: /dev/pmsg0(0)
+- power: /sys/class/power_supply/Battery/capacity(16), /sys/class/power_supply/Battery/voltage_now(8), /sys/class/power_supply/Battery/current_now(7)
+- ppp: /dev/ppp(2), /dev/ppp:(1)
+- pstore: /sys/fs/pstore(0)
+- random: /dev/urandom(311), /dev/random(53), /dev/srandom(5)
+- rga: /dev/rga(0)
+- rtc: /sys/hi110x_ps/gnss_ext_rtc(2), /dev/rtc(1), /sys/class/rtc(1)
+- selinux: /sys/fs/selinux(20), /dev/__parameters__/param_selinux(5), /sys/fs/selinux/null(1)
+- sensor: /sys/class/sensors/hinge_sensor/hinge_status_info(6), /sys/class/sensors/als_sensor/info(4), /sys/devices/platform/huawei_sensor/acc_info(4)
+- snd: /dev/snd(19), /dev/snd/controlC(3), /dev/snd/pcmC(2)
+- soundtrigger: /proc/device-tree/audio_hw_config/audio_capability/soundtrigger_enhance_enable(3), /proc/device-tree/audio_hw_config/audio_capability/soundtrigger_soc_lp_enable(3), /proc/device-tree/soundtrigger_udk/udk-status(3)
+- spi: /proc/device-tree/fingerprint/spi-max-frequency(1), /proc/device-tree/nfc_exist/nfc_ese_spi_det(1), /sys/nfc/gpio_spi_cs(1)
+- thermal: /sys/class/hw_thermal/temp/shell_frame/temp(21), /sys/class/thermal/thermal_zone(9), /sys/devices/virtual/thermal/thermal_zone(9)
+- tty: /dev/tty(32), /dev/ttyHW0(3), /proc/tty(3)
+- tun: /dev/tun(4), /dev/net/tun(2), /dev/stune/system-background/cgroup.procs(1)
+- uevent: /proc/device-tree/audio_hw_config/audio_capability/wakeup_uevent_enable(2), /dev/.ueventd_trigger_done(1), /dev/usb_custom_uevent(1)
+- uhid: /dev/uhid(3)
+- uinput: /dev/uinput(1)
+- uprobe: /sys/bus/event_source/devices/uprobe/format/retprobe(1), /sys/bus/event_source/devices/uprobe/type(1), /sys/kernel/debug/tracing/uprobe_events(1)
+- usb: /dev/bus/usb/(23), /dev/bus/usb(6), /sys/bus/usb/devices/(5)
+- v4l: /dev/v4l(0), /dev/v4l-subdev0(0), /dev/v4l-subdev1(0)
+- vdec: /dev/vcodec_vdec(2), /sys/devices/platform/huawei_batt_soh/basp/basp_coul_vdec(1), /dev/vdec(0)
+- venc: /dev/vcodec_venc(2), /dev/venc(0), /sys/devices/virtual/venc_class/vcodec_venc/venc_frame_power_off(0)
+- video: /dev/video(3), /sys/class/dpin/video_param/dpin_stream(1), /sys/class/video4linux/(1)
+- watchdog: /dev/watchdog(1), /sys/class/hw_power/charger/charge_data/shutdown_watchdog(1)
+- wifi: /proc/device-tree/singleap_wifionly/is_wifionly(12), /sys/hisys/boot/wifi(3), /dev/hwwifiexcp(1)
+- wlan: /sys/class/net/wlan0(1)
+
+## fs tokens referenced by H7 binaries
+- fuse: count=17723 owners=hmos_bindfs,mtpfs,prop_migrate,bindfs
+- cgroup: count=1654 owners=init,toybox,secure_space_data_mgr,ip
+- overlay: count=1589 owners=init,bm,updater_firmware,quickfix_engine_patch_hw_mount
+- ext4: count=1493 owners=init,resize2fs,e2fsck,toybox
+- bpf: count=1411 owners=hiprofiler_cmd,hiperf,toybox,tc
+- binder: count=335 owners=init,hitrace,ueventd,storage_daemon
+- erofs: count=330 owners=init,updater_firmware,quickfix_engine_patch_hw_mount,remount
+- f2fs: count=321 owners=init,toybox,fsck.f2fs,storage_daemon
+- hmfs: count=169 owners=init,fsck.f2fs,storage_daemon,updater_firmware
+- cgroup2: count=112 owners=ip,isulad,lxc-start,lxc-attach
+- devpts: count=75 owners=init,toybox,lxc-start,lxc-attach
+- tmpfs: count=70 owners=init,toybox,isulad,lxc-start
+- selinuxfs: count=50 owners=init,updater_firmware,updater_binary_lite,libai_image_analyzer_innerapi.z.so
+- pstore: count=40 owners=libparentcontrol_service_core.z.so,libservicebroker_push.z.so,libsecure_access_fence_ext_ffi.z.so,libdlp_hide_service_sa.z.so
+- ramfs: count=30 owners=toybox,libext2_blkid.z.so,lib7zip.z.so,libisulad_tools.so
+- functionfs: count=20 owners=init,ueventd,updater_firmware,updater_binary_lite
+- mqueue: count=13 owners=ip,isulad,lxc-start,lxc-attach
+- tracefs: count=8 owners=init,tc,ip,lxc-start
+- devtmpfs: count=3 owners=lxc-start,lxc-attach,liblxc.so.1
+- hugetlbfs: count=3 owners=lxc-start,lxc-attach,liblxc.so.1
+- cifs: count=2 owners=model.bin
+- configfs: count=2 owners=init,hdcd
+- debugfs: count=1 owners=init

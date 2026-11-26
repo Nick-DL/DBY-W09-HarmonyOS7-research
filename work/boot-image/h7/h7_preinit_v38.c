@@ -1,0 +1,1093 @@
+/*
+ * H7 direct second-stage launcher (aarch64 static, no libc) for DBY-W09.
+ *
+ * Instead of handing PID1 to the donor init_early (whose switch_root throws away
+ * our helper mounts), this builds the complete H7 root itself and execs the
+ * second-stage init directly:
+ *
+ *   /usr  = overlayfs(lower=H7 system EROFS, upper=tmpfs)  -> writable root
+ *   /usr/{vendor,chip_prod,sys_prod,cust} = donor EROFS images
+ *   /usr/{proc,sys}  = proc/sysfs
+ *   /usr/dev         = tmpfs (writable) + /dev/unix/socket/hilogInput fake
+ *                      hilog server so the OH init's HiLog logs can be captured
+ *   /usr/data        = f2fs data.img      /usr/metadata = ext4 metadata.img
+ *   /usr/log         = physical cache ext4 (reused)
+ *
+ * A child process runs the fake hilog server and dumps received datagrams to
+ * /mnt/cache/h7-bringup/hilog.bin (raw) + printable runs into the misc ring.
+ * Then PID1 chroots to /usr and execs /bin/init --second-stage.
+ */
+typedef long i64;
+
+#define AT_FDCWD (-100)
+#define O_RDONLY 0
+#define O_WRONLY 1
+#define O_RDWR 2
+#define O_CREAT 0100
+#define O_TRUNC 01000
+#define O_NONBLOCK 04000
+#define SEEK_SET 0
+#define O_DIRECTORY 040000
+
+#define S_IFCHR 0020000
+#define S_IFBLK 0060000
+
+#define MS_RDONLY 1
+#define LOOP_SET_FD 0x4C00
+
+#define LINUX_REBOOT_MAGIC1 0xfee1deadUL
+#define LINUX_REBOOT_MAGIC2 672274793UL
+#define LINUX_REBOOT_CMD_RESTART 0x01234567UL
+
+#define AF_UNIX 1
+#define SOCK_DGRAM 2
+#define SOL_SOCKET 1
+#define SO_PASSCRED 16
+#define SO_RCVBUF 8
+
+static inline i64 sys6(long n, i64 a, i64 b, i64 c, i64 d, i64 e, i64 f) {
+    register i64 x8 asm("x8") = n;
+    register i64 x0 asm("x0") = a;
+    register i64 x1 asm("x1") = b;
+    register i64 x2 asm("x2") = c;
+    register i64 x3 asm("x3") = d;
+    register i64 x4 asm("x4") = e;
+    register i64 x5 asm("x5") = f;
+    asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x5) : "memory");
+    return x0;
+}
+static inline i64 sys4(long n, i64 a, i64 b, i64 c, i64 d) { return sys6(n, a, b, c, d, 0, 0); }
+static inline i64 sys3(long n, i64 a, i64 b, i64 c) { return sys6(n, a, b, c, 0, 0, 0); }
+static inline i64 sys1(long n, i64 a) { return sys6(n, a, 0, 0, 0, 0, 0); }
+
+#define SYS_read 63
+#define SYS_write 64
+#define SYS_openat 56
+#define SYS_close 57
+#define SYS_lseek 62
+#define SYS_mknodat 33
+#define SYS_mkdirat 34
+#define SYS_mount 40
+#define SYS_mmap 222
+#define SYS_ioctl 29
+#define SYS_fsync 82
+#define SYS_sync 81
+#define SYS_clone 220
+#define SYS_execve 221
+#define SYS_reboot 142
+#define SYS_nanosleep 101
+#define SYS_exit 93
+#define SYS_getpid 172
+#define SYS_dup3 24
+#define SYS_unlinkat 35
+#define SYS_fchmodat 53
+#define SYS_chroot 51
+#define SYS_chdir 49
+#define SYS_socket 198
+#define SYS_bind 200
+#define SYS_recvfrom 207
+#define SYS_setsockopt 208
+#define SYS_getdents64 61
+
+#define SIGCHLD 17
+
+static i64 makedev(i64 maj, i64 min) { return (min & 0xff) | ((maj & 0xfff) << 8) | ((i64)(min & ~0xff) << 12); }
+static i64 slen(const char *s) { i64 n = 0; while (s[n]) n++; return n; }
+
+static long kfd = -1, mfd = -1;
+static i64 moff = 65536 + 32;
+
+static void klog(const char *s) { if (kfd >= 0) sys3(SYS_write, kfd, (i64)s, slen(s)); }
+static void dec(char *b, int *i, i64 v) {
+    if (v < 0) { b[(*i)++] = '-'; v = -v; }
+    char t[20]; int n = 0;
+    if (v == 0) t[n++] = '0';
+    while (v > 0) { t[n++] = '0' + (v % 10); v /= 10; }
+    while (n > 0) b[(*i)++] = t[--n];
+}
+static void mlog(const char *tag, i64 val) {
+    char line[200]; int i = 0;
+    while (*tag && i < 150) line[i++] = *tag++;
+    if (val != -999) { line[i++] = ' '; line[i++] = '='; line[i++] = ' '; dec(line, &i, val); }
+    line[i++] = '\n';
+    /* mirror into the kernel log: most reliable channel for stage results */
+    if (kfd >= 0) sys3(SYS_write, kfd, (i64)"[H7MLOG] ", 9);
+    if (kfd >= 0) sys3(SYS_write, kfd, (i64)line, i);
+    if (mfd < 0) return;
+    sys3(SYS_lseek, mfd, moff, SEEK_SET);
+    sys3(SYS_write, mfd, (i64)line, i);
+    moff += i;
+    if (moff > 65536 + 30720) moff = 65536 + 32;
+    sys1(SYS_fsync, mfd);
+}
+static void logboth(const char *s) {
+    klog(s);
+    sys3(SYS_write, 1, (i64)s, slen(s));
+}
+static void logboth_dec(const char *pfx, i64 v) {
+    char b[160]; int i = 0;
+    while (*pfx) b[i++] = *pfx++;
+    dec(b, &i, v); b[i++] = '\n'; b[i] = 0;
+    logboth(b);
+}
+static void sleep_ms(i64 ms) { i64 ts[2]; ts[0] = ms / 1000; ts[1] = (ms % 1000) * 1000000L; sys6(SYS_nanosleep, (i64)ts, 0, 0, 0, 0, 0); }
+static void sleep_s(i64 s) { sleep_ms(s * 1000); }
+
+static int open_rd(const char *p) { return (int)sys6(SYS_openat, AT_FDCWD, (i64)p, O_RDONLY, 0, 0, 0); }
+static int open_wr(const char *p) { return (int)sys6(SYS_openat, AT_FDCWD, (i64)p, O_WRONLY | O_CREAT | O_TRUNC, 0644, 0, 0); }
+static int open_dir(const char *p) { return (int)sys6(SYS_openat, AT_FDCWD, (i64)p, O_RDONLY | O_DIRECTORY, 0, 0, 0); }
+
+/* persistent text ring in misc spare area [1 MiB, 1.5 MiB) */
+#define RING_BASE 1048576LL
+#define RING_SIZE 524288LL
+static i64 ring_pos = RING_BASE;
+static void ring_write(const char *data, i64 len) {
+    if (mfd < 0 || len <= 0) return;
+    if (ring_pos + len > RING_BASE + RING_SIZE) {
+        ring_pos = RING_BASE;
+        sys3(SYS_lseek, mfd, ring_pos, SEEK_SET);
+        sys3(SYS_write, mfd, (i64)"\n===RING-WRAP===\n", 17);
+        ring_pos += 17;
+    }
+    sys3(SYS_lseek, mfd, ring_pos, SEEK_SET);
+    sys3(SYS_write, mfd, (i64)data, len);
+    ring_pos += len;
+}
+static void ring_flush(void) { if (mfd >= 0) sys1(SYS_fsync, mfd); }
+
+static void reboot_system(void) {
+    logboth("H7DS: rebooting to normal system\n");
+    if (mfd >= 0) sys1(SYS_fsync, mfd);
+    sys1(SYS_sync, 0);
+    sys4(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2, LINUX_REBOOT_CMD_RESTART, 0);
+    for (;;) sleep_s(30);
+}
+static void early_deadman(i64 seconds) {
+    i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+    if (pid != 0) return;
+    while (seconds > 0) { sleep_s(5); seconds -= 5; }
+    sys1(SYS_sync, 0);
+    reboot_system();
+}
+
+/* Huawei's init is monitored by the kernel hung-task userlist: PID1 must write
+ * "kick" to /sys/kernel/hungtask/userlist every <30 s or the PMIC barks/snarls
+ * and the device resets ~22 s after boot. Recovered from the stock Android init
+ * binary: StartInitWatchdog writes "on" / "on,30", KickInitWatchdog writes
+ * "kick" (4 bytes). */
+static i64 hungtask_write(const char *payload, i64 len) {
+    int fd = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/sys/kernel/hungtask/userlist", O_WRONLY, 0, 0, 0);
+    if (fd < 0) fd = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/sys/kernel/hungtask/userlist", O_RDWR, 0, 0, 0);
+    if (fd < 0) return -1000 + fd;
+    i64 r = sys3(SYS_write, fd, (i64)payload, len);
+    sys1(SYS_close, fd);
+    return r;
+}
+
+static void watchdog_kicker(void) {
+    /* arm/enable the userlist monitor once, then keep kicking */
+    hungtask_write("on,30", 5);
+    for (;;) {
+        hungtask_write("kick", 4);
+        sleep_s(4);
+    }
+    sys1(SYS_exit, 0);
+}
+
+/* write a plain text line to both the kernel log and the misc stage area */
+static void log_text(const char *s) {
+    if (kfd >= 0) sys3(SYS_write, kfd, (i64)s, slen(s));
+    if (mfd >= 0) {
+        sys3(SYS_lseek, mfd, moff, SEEK_SET);
+        sys3(SYS_write, mfd, (i64)s, slen(s));
+        moff += slen(s);
+        if (moff > 65536 + 30720) moff = 65536 + 32;
+        sys1(SYS_fsync, mfd);
+    }
+}
+
+static i64 write_sys_file(const char *path, const char *val) {
+    int fd = (int)sys6(SYS_openat, AT_FDCWD, (i64)path, O_WRONLY, 0, 0, 0);
+    if (fd < 0) return fd;
+    i64 r = sys3(SYS_write, fd, (i64)val, slen(val));
+    sys1(SYS_close, fd);
+    return r;
+}
+
+static void dump_file_to_log(const char *path, const char *tag) {
+    log_text(tag);
+    int fd = open_rd(path);
+    if (fd < 0) { log_text(" <open-fail>\n"); return; }
+    char b[512];
+    i64 n = sys3(SYS_read, fd, (i64)b, 511);
+    sys1(SYS_close, fd);
+    if (n > 0) sys3(SYS_write, kfd, (i64)b, n);
+    log_text("\n");
+}
+
+/* Disable the Huawei hung-task userlist enforcement if the interface allows it,
+ * and dump its state for the record. */
+static void setup_hungtask(void) {
+    dump_file_to_log("/sys/kernel/hungtask/enable", "[H7MLOG] hungtask enable: ");
+    dump_file_to_log("/sys/kernel/hungtask/userlist", "[H7MLOG] hungtask userlist: ");
+    mlog("hungtask disable write", write_sys_file("/sys/kernel/hungtask/enable", "0"));
+    mlog("hungtask off write", write_sys_file("/sys/kernel/hungtask/userlist", "off"));
+    dump_file_to_log("/sys/kernel/hungtask/enable", "[H7MLOG] hungtask enable now: ");
+    dump_file_to_log("/sys/kernel/hungtask/userlist", "[H7MLOG] hungtask userlist now: ");
+}
+static void mknod_hardcoded(const char *node, i64 maj, i64 min, i64 flags) {
+    sys4(SYS_mknodat, AT_FDCWD, (i64)node, flags, makedev(maj, min));
+}
+
+static i64 attach_loop(int num, const char *backing) {
+    char node[40], spp[96], buf[32];
+    int i = 0;
+    const char *pre = "/dev/loop"; while (*pre) node[i++] = *pre++;
+    if (num >= 10) { node[i++] = '0' + num / 10; node[i++] = '0' + num % 10; }
+    else node[i++] = '0' + num;
+    node[i] = 0;
+    i = 0;
+    const char *s1 = "/sys/class/block/loop"; while (*s1) spp[i++] = *s1++;
+    if (num >= 10) { spp[i++] = '0' + num / 10; spp[i++] = '0' + num % 10; }
+    else spp[i++] = '0' + num;
+    const char *s2 = "/dev"; while (*s2) spp[i++] = *s2++;
+    spp[i] = 0;
+    int fd = open_rd(spp);
+    if (fd < 0) { mlog("loop sysfs missing", num); return -10; }
+    i64 n = sys3(SYS_read, fd, (i64)buf, 31);
+    sys1(SYS_close, fd);
+    if (n <= 0) return -11;
+    buf[n] = 0;
+    i64 maj = 0, min = 0; int seg = 0;
+    for (i64 k = 0; k < n; k++) {
+        char ch = buf[k];
+        if (ch == ':') { seg = 1; continue; }
+        if (ch < '0' || ch > '9') break;
+        if (!seg) maj = maj * 10 + (ch - '0');
+        else min = min * 10 + (ch - '0');
+    }
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/dev", 0755);
+    sys4(SYS_mknodat, AT_FDCWD, (i64)node, S_IFBLK | 0600, makedev(maj, min));
+    int bfd = open_rd(backing);
+    if (bfd < 0) { mlog("open backing FAIL", bfd); return -1; }
+    int lfd = (int)sys6(SYS_openat, AT_FDCWD, (i64)node, O_RDWR, 0, 0, 0);
+    if (lfd < 0) { mlog("open loop FAIL", lfd); sys1(SYS_close, bfd); return -2; }
+    i64 r = sys4(SYS_ioctl, lfd, LOOP_SET_FD, bfd, 0);
+    sys1(SYS_close, lfd);
+    sys1(SYS_close, bfd);
+    return r;
+}
+
+/* ------------ fake hilog server: receive OH HiLog datagrams ------------- */
+static void hilog_catcher(int sock, int dumpfd, int txtfd) {
+    int one = 1;
+    sys6(SYS_setsockopt, sock, SOL_SOCKET, SO_PASSCRED, (i64)&one, 4, 0);
+    i64 msgs = 0;
+    for (;;) {
+        char buf[8192];
+        i64 n = sys6(SYS_recvfrom, sock, (i64)buf, 8192, 0, 0, 0);
+        if (n <= 0) { sleep_ms(5); continue; }
+        if (dumpfd >= 0) {
+            char hdr[32]; int i = 0;
+            hdr[i++] = '['; dec(hdr, &i, n); hdr[i++] = ']'; hdr[i++] = '\n';
+            sys3(SYS_write, dumpfd, (i64)hdr, i);
+            sys3(SYS_write, dumpfd, (i64)buf, n);
+            sys3(SYS_write, dumpfd, (i64)"\n", 1);
+        }
+        /* printable-run extraction into the text log */
+        char txt[4096]; int k = 0; int run = 0;
+        for (i64 j = 0; j < n && k < 4000; j++) {
+            unsigned char c = (unsigned char)buf[j];
+            int pr = (c >= 32 && c < 127) || c == '\t';
+            if (pr) { txt[k++] = (char)c; run++; }
+            else if (c == '\n') { if (run >= 3) txt[k++] = '\n'; else if (k) txt[k++] = ' '; run = 0; }
+            else { run = 0; }
+        }
+        txt[k++] = '\n';
+        if (txtfd >= 0) sys3(SYS_write, txtfd, (i64)txt, k);
+        msgs++;
+        if ((msgs % 64) == 0) {
+            if (dumpfd >= 0) sys1(SYS_fsync, dumpfd);
+            if (txtfd >= 0) sys1(SYS_fsync, txtfd);
+        }
+    }
+}
+
+/* logger: kmsg capture + snapshots (paths on the cache fs) */
+static void write_sysctl(const char *p, const char *v) {
+    int fd = (int)sys6(SYS_openat, AT_FDCWD, (i64)p, O_WRONLY, 0, 0, 0);
+    if (fd >= 0) { sys3(SYS_write, fd, (i64)v, slen(v)); sys1(SYS_close, fd); }
+}
+
+/* v24 helpers: tiny /proc readers for the process snapshot */
+static i64 read_path(const char *path, char *buf, i64 cap) {
+    int fd = (int)sys6(SYS_openat, AT_FDCWD, (i64)path, O_RDONLY, 0, 0, 0);
+    if (fd < 0) return -1;
+    i64 n = sys3(SYS_read, fd, (i64)buf, cap);
+    sys1(SYS_close, fd);
+    return n;
+}
+static void write_cstr(int fd, const char *s) {
+    if (fd >= 0 && s) sys3(SYS_write, fd, (i64)s, slen(s));
+}
+static void write_int(int fd, i64 v) {
+    char t[24]; int n = 0;
+    if (v < 0) v = 0;
+    if (v == 0) t[n++] = '0';
+    while (v > 0) { t[n++] = '0' + (v % 10); v /= 10; }
+    char o[24];
+    for (int i = 0; i < n; i++) o[i] = t[n - 1 - i];
+    if (fd >= 0) sys3(SYS_write, fd, (i64)o, n);
+}
+static void dump_pid(int snap, i64 pid) {
+    char path[96]; int pi = 0;
+    const char *pre = "/proc/"; while (*pre) path[pi++] = *pre++;
+    char num[16]; int ni = 0; i64 q = pid;
+    while (q > 0) { num[ni++] = '0' + (q % 10); q /= 10; }
+    while (ni > 0) path[pi++] = num[--ni];
+    int base = pi;
+    const char *sufs[3] = {"/comm", "/cmdline", "/stat"};
+    char b[512];
+    for (int k = 0; k < 3; k++) {
+        int sl = base; const char *suf = sufs[k];
+        while (*suf) path[sl++] = *suf++;
+        path[sl] = 0;
+        i64 n = read_path(path, b, 500);
+        write_cstr(snap, (k == 0) ? "  PID " : (k == 1) ? "   cmd=" : "   stat=");
+        if (n > 0) {
+            if (k == 1) { for (i64 i = 0; i < n && i < 200; i++) if (b[i] == 0) b[i] = ' '; }
+            if (k == 2) n = n > 160 ? 160 : n;
+            sys3(SYS_write, snap, (i64)b, n);
+        } else write_cstr(snap, "<gone>");
+        write_cstr(snap, "\n");
+        path[base] = 0;
+    }
+}
+static void dump_child_stacks(int snap) {
+    if (snap < 0) return;
+    char path[96];
+    char b[768];
+    write_cstr(snap, "=== CHILD_STACKS ===\n");
+    for (i64 pid = 2; pid <= 1200; pid++) {
+        int pi = 0;
+        const char *pre = "/proc/";
+        while (*pre) path[pi++] = *pre++;
+        char num[16]; int ni = 0; i64 q = pid;
+        while (q > 0) { num[ni++] = '0' + (q % 10); q /= 10; }
+        while (ni > 0) path[pi++] = num[--ni];
+        const char *suf = "/stat";
+        while (*suf) path[pi++] = *suf++;
+        path[pi] = 0;
+        i64 n = read_path(path, b, 500);
+        if (n <= 0) continue;
+        i64 l = 0, r = -1;
+        for (i64 k = 0; k < n; k++) if (b[k] == '(') { l = k; break; }
+        for (i64 k = n - 1; k > l; k--) if (b[k] == ')') { r = k; break; }
+        if (l <= 0 || r <= l || r + 2 >= n) continue;
+        char st = b[r + 2];
+        i64 k2 = r + 3;
+        i64 ppid = 0; int got = 0;
+        while (k2 < n) {
+            while (k2 < n && b[k2] == ' ') k2++;
+            if (k2 >= n) break;
+            i64 t0 = k2;
+            while (k2 < n && b[k2] != ' ') k2++;
+            i64 v = 0;
+            for (i64 x = t0; x < k2; x++) if (b[x] >= '0' && b[x] <= '9') v = v * 10 + (b[x] - '0');
+            ppid = v; got = 1;
+            break;
+        }
+        if (!got || ppid != 1) continue;
+        write_cstr(snap, "CH ");
+        write_int(snap, pid);
+        write_cstr(snap, " comm=");
+        int ci = 0;
+        for (i64 k = l + 1; k < r && ci < 24; k++) { char c = b[k]; if (c < 32 || c > 126) c = '?'; char cc[2] = {c, 0}; write_cstr(snap, cc); ci++; }
+        write_cstr(snap, " state=");
+        char sc[2] = {st, 0};
+        write_cstr(snap, sc);
+        if (st == 'Z') { write_cstr(snap, " (zombie)\n"); continue; }
+        /* wchan */
+        {
+            int wp = 0;
+            const char *w1 = "/proc/";
+            while (*w1) path[wp++] = *w1++;
+            char num2[16]; int ni2 = 0; q = pid;
+            while (q > 0) { num2[ni2++] = '0' + (q % 10); q /= 10; }
+            while (ni2 > 0) path[wp++] = num2[--ni2];
+            const char *w2 = "/wchan";
+            while (*w2) path[wp++] = *w2++;
+            path[wp] = 0;
+            i64 wn = read_path(path, b, 120);
+            write_cstr(snap, " wchan=");
+            if (wn > 0) { sys3(SYS_write, snap, (i64)b, wn > 100 ? 100 : wn); }
+            write_cstr(snap, "\n");
+        }
+        /* kernel stack */
+        {
+            int sp = 0;
+            const char *s1 = "/proc/";
+            while (*s1) path[sp++] = *s1++;
+            char num3[16]; int ni3 = 0; q = pid;
+            while (q > 0) { num3[ni3++] = '0' + (q % 10); q /= 10; }
+            while (ni3 > 0) path[sp++] = num3[--ni3];
+            const char *s2 = "/stack";
+            while (*s2) path[sp++] = *s2++;
+            path[sp] = 0;
+            i64 sn = read_path(path, b, 700);
+            write_cstr(snap, " stack:");
+            if (sn > 0) sys3(SYS_write, snap, (i64)b, sn > 600 ? 600 : sn);
+            else write_cstr(snap, " <unreadable>");
+            write_cstr(snap, "\n");
+        }
+    }
+}
+
+/* mount empty tmpfs over chipset-side init cfg dirs so H7 init only loads
+ * the core (/system/etc/init) service configs.  The chipset sandbox sub-init
+ * is spawned for those cfg jobs and its 40 s poll timeout is what stalls the
+ * init event loop on this device. */
+static void mask_cfg_dirs(void) {
+    const char *dirs[4];
+    dirs[0] = "/usr/chipset/etc/init";
+    dirs[1] = "/usr/vendor/etc/init";
+    dirs[2] = "/usr/chip_prod/etc/init";
+    dirs[3] = "/usr/sys_prod/etc/init";
+    for (int i = 0; i < 4; i++) {
+        i64 r = sys6(SYS_mount, (i64)"tmpfs", (i64)dirs[i], (i64)"tmpfs", 0,
+                     (i64)"size=1m,mode=0755", 0);
+        mlog(dirs[i], r);
+    }
+}
+
+/* write a modified /system/etc/init.cfg into the overlay upper dir:
+ * drop the "mksandbox chipset" command to test whether the chipset sandbox
+ * sub-init handshake is what stalls the H7 init stage machine. */
+static void patch_init_cfg(void) {
+    int in = open_rd("/usr/system/etc/init.cfg");
+    if (in < 0) { mlog("patch initcfg in fail", in); return; }
+    static char buf[32768];
+    i64 n = sys3(SYS_read, in, (i64)buf, 32767);
+    sys1(SYS_close, in);
+    if (n <= 0) { mlog("patch initcfg read", n); return; }
+    buf[n] = 0;
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/upper/system", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/upper/system/etc", 0755);
+    int out = open_wr("/mnt/ovl/upper/system/etc/init.cfg");
+    if (out < 0) { mlog("patch initcfg out fail", out); return; }
+    const char *needle = "mksandbox ";
+    i64 nl = 10;
+    i64 removed = 0, kept = 0;
+    i64 start = 0;
+    for (i64 i = 0; i <= n; i++) {
+        if (i == n || buf[i] == '\n') {
+            i64 len = i - start;
+            int skip = 0;
+            for (i64 k = start; k + nl <= start + len && !skip; k++) {
+                int m = 1;
+                for (i64 z = 0; z < nl; z++) if (buf[k + z] != needle[z]) { m = 0; break; }
+                if (m) skip = 1;
+            }
+            if (skip) removed++;
+            else {
+                if (len > 0) sys3(SYS_write, out, (i64)(buf + start), len);
+                sys3(SYS_write, out, (i64)"\n", 1);
+                kept++;
+            }
+            start = i + 1;
+        }
+    }
+    sys1(SYS_fsync, out);
+    sys1(SYS_close, out);
+    mlog("patch initcfg removed", removed);
+    mlog("patch initcfg kept", kept);
+}
+
+static void logger_child(const char *km_path, const char *snap_path) {
+    int in = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0, 0, 0);
+    int out = open_wr(km_path);
+    int snap = open_wr(snap_path);
+    int proc = open_dir("/proc");
+    if (in >= 0) sys3(SYS_lseek, in, 0, SEEK_SET);
+    i64 elapsed_ms = 0;
+    while (elapsed_ms < 280000) {
+        if (in >= 0) {
+            for (;;) {
+                char b[4096];
+                i64 n = sys3(SYS_read, in, (i64)b, 4096);
+                if (n <= 0) break;
+                if (out >= 0) sys3(SYS_write, out, (i64)b, n);
+            }
+            if (out >= 0) sys1(SYS_fsync, out);
+        }
+        if (elapsed_ms % 2000 == 0 && snap >= 0) {
+            char b[4096];
+            const char *items[5] = {"mounts", "1/comm", "1/wchan", "1/stack", "1/status"};
+            const char *tags[5] = {"=== MOUNTS ===", "=== PID1 COMM ===", "=== PID1 WCHAN ===", "=== PID1 KSTACK ===", "=== PID1 STATUS ==="};
+            for (int it = 0; it < 5; it++) {
+                sys3(SYS_write, snap, (i64)tags[it], slen(tags[it]));
+                int fd = proc >= 0 ? (int)sys6(SYS_openat, proc, (i64)items[it], O_RDONLY, 0, 0, 0) : -1;
+                if (fd < 0) { sys3(SYS_write, snap, (i64)" <fail>", 7); }
+                else {
+                    for (;;) {
+                        i64 n = sys3(SYS_read, fd, (i64)b, 4095);
+                        if (n <= 0) break;
+                        sys3(SYS_write, snap, (i64)b, n);
+                        if (n < 4095) break;
+                    }
+                    sys1(SYS_close, fd);
+                }
+                sys3(SYS_write, snap, (i64)"\n", 1);
+            }
+            /* v26: pid scan (DBY procfs has no /proc/1/task/1/children).
+             * Every 10 s count all /proc/<pid>/stat entries and dump the
+             * processes whose ppid == 1 (init's services). */
+            if ((elapsed_ms % 10000) == 0 && snap >= 0) {
+                char path[96];
+                char b[512];
+                i64 total = 0;
+                write_cstr(snap, "=== PROCS ===\n");
+                for (i64 pid = 1; pid <= 1200; pid++) {
+                    int pi = 0;
+                    const char *pre = "/proc/";
+                    while (*pre) path[pi++] = *pre++;
+                    char num[16]; int ni = 0; i64 q = pid;
+                    while (q > 0) { num[ni++] = '0' + (q % 10); q /= 10; }
+                    while (ni > 0) path[pi++] = num[--ni];
+                    const char *suf = "/stat";
+                    while (*suf) path[pi++] = *suf++;
+                    path[pi] = 0;
+                    i64 n = read_path(path, b, 500);
+                    if (n <= 0) continue;
+                    total++;
+                    /* parse: "pid (comm) S ppid ..." */
+                    i64 l = 0, r = -1;
+                    for (i64 k = 0; k < n; k++) { if (b[k] == '(') { l = k; break; } }
+                    for (i64 k = n - 1; k > l; k--) { if (b[k] == ')') { r = k; break; } }
+                    if (l <= 0 || r <= l || r + 3 >= n) continue;
+                    char st = b[r + 2];
+                    i64 k2 = r + 4;
+                    i64 ppid = 0;
+                    int got = 0;
+                    while (k2 < n && b[k2] >= '0' && b[k2] <= '9') { ppid = ppid * 10 + (b[k2] - '0'); k2++; got = 1; }
+                    if (!got) continue;
+                    if (ppid == 1 || pid == 1) {
+                        write_cstr(snap, " PID ");
+                        write_int(snap, pid);
+                        write_cstr(snap, " comm=");
+                        i64 cl = l + 1, cr2 = r;
+                        if (cr2 > cl + 40) cr2 = cl + 40;
+                        sys3(SYS_write, snap, (i64)(b + cl), cr2 - cl);
+                        write_cstr(snap, " state=");
+                        sys3(SYS_write, snap, (i64)&st, 1);
+                        write_cstr(snap, " ppid=");
+                        write_int(snap, ppid);
+                        write_cstr(snap, "\n");
+                    }
+                }
+                write_cstr(snap, " TOTAL procs=");
+                write_int(snap, total);
+                write_cstr(snap, "\n=== LOADAVG ===\n");
+                char lb[128];
+                i64 ln = read_path("/proc/loadavg", lb, 127);
+                if (ln > 0) sys3(SYS_write, snap, (i64)lb, ln);
+                write_cstr(snap, "\n");
+            }
+            if ((elapsed_ms % 10000) == 0 && snap >= 0) dump_child_stacks(snap);
+            sys1(SYS_fsync, snap);
+        }
+        sleep_ms(100);
+        elapsed_ms += 100;
+    }
+    sys1(SYS_sync, 0);
+    sys1(SYS_exit, 0);  /* v23: do NOT reboot here (deadman covers us) */
+}
+
+static i64 mount_retry(const char *src, const char *tgt, const char *fstype, i64 flags, const char *data, const char *tag) {
+    i64 r = -1;
+    for (int i = 0; i < 3; i++) {
+        r = sys6(SYS_mount, (i64)src, (i64)tgt, (i64)fstype, flags, (i64)data, 0);
+        if (r == 0) break;
+        sleep_ms(200);
+    }
+    mlog(tag, r);
+    return r;
+}
+
+/* Create a block device node using the real major:minor from sysfs. */
+static i64 ensure_blk_node(const char *sysname, const char *nodepath) {
+    char p[96]; int i = 0;
+    const char *pre = "/sys/class/block/"; while (*pre) p[i++] = *pre++;
+    const char *nm = sysname; while (*nm) p[i++] = *nm++;
+    const char *suf = "/dev"; while (*suf) p[i++] = *suf++;
+    p[i] = 0;
+    int fd = open_rd(p);
+    if (fd < 0) { mlog("sysfs blk open FAIL", fd); return -1; }
+    char buf[32]; i64 n = sys3(SYS_read, fd, (i64)buf, 31);
+    sys1(SYS_close, fd);
+    if (n <= 0) return -2;
+    buf[n] = 0;
+    i64 maj = 0, min = 0; int seg = 0;
+    for (i64 k = 0; k < n; k++) {
+        char c = buf[k];
+        if (c == ':') { seg = 1; continue; }
+        if (c < '0' || c > '9') break;
+        if (!seg) maj = maj * 10 + (c - '0');
+        else min = min * 10 + (c - '0');
+    }
+    sys3(SYS_unlinkat, AT_FDCWD, (i64)nodepath, 0);
+    i64 r = sys4(SYS_mknodat, AT_FDCWD, (i64)nodepath, S_IFBLK | 0600, makedev(maj, min));
+    mlog("blk node maj", maj);
+    mlog("blk node min", min);
+    return r;
+}
+
+/* Mount the real userdata f2fs with diagnostics: an intermittent EINVAL was
+ * seen, so rebuild the node from sysfs, check the superblock and try several
+ * parameter sets (read-only first: nothing writes to the real userdata). */
+static i64 try_mount_data(void) {
+    ensure_blk_node("sda40", "/dev/sda40");
+    int bfd = open_rd("/dev/sda40");
+    mlog("data blk open", bfd);
+    if (bfd >= 0) {
+        char sb[128];
+        i64 ls = sys3(SYS_lseek, bfd, 1024, SEEK_SET);
+        i64 n = sys3(SYS_read, bfd, (i64)sb, 16);
+        mlog("data lseek", ls);
+        mlog("data sb read", n);
+        if (n >= 4) {
+            char hx[80]; int k = 0;
+            const char *hexd = "0123456789abcdef";
+            for (i64 j = 0; j < 4; j++) {
+                unsigned char c = (unsigned char)sb[j];
+                hx[k++] = hexd[c >> 4]; hx[k++] = hexd[c & 15]; hx[k++] = ' ';
+            }
+            hx[k++] = '\n';
+            if (mfd >= 0) { sys3(SYS_lseek, mfd, moff, SEEK_SET); sys3(SYS_write, mfd, (i64)"data sb hex: ", 13); sys3(SYS_write, mfd, (i64)hx, k); moff += 13 + k; sys1(SYS_fsync, mfd); }
+            if (kfd >= 0) { sys3(SYS_write, kfd, (i64)"[H7MLOG] data sb hex: ", 22); sys3(SYS_write, kfd, (i64)hx, k); }
+        }
+        sys1(SYS_close, bfd);
+    }
+    const char *opts[4] = {0, "inlinecrypt", 0, 0};
+    i64 flags[4] = {0, 0, MS_RDONLY, MS_RDONLY};
+    for (int a = 0; a < 4; a++) {
+        for (int i = 0; i < 2; i++) {
+            i64 r = sys6(SYS_mount, (i64)"/dev/sda40", (i64)"/mnt/data", (i64)"f2fs", flags[a], (i64)opts[a], 0);
+            if (r == 0) {
+                mlog("data mount OK a", a * 10 + i);
+                return 0;
+            }
+            mlog("data mount FAIL", r);
+            sleep_ms(500);
+        }
+    }
+    return -1;
+}
+
+#include "fb_screen.h"
+
+/* run an H7 service binary by hand and capture its stdout/stderr so we can
+ * see why it dies (missing libs / devices / params). */
+static void run_probe(const char *bin, const char *log_path, i64 delay_ms) {
+    /* sleep in small chunks */
+    i64 slept = 0;
+    while (slept < delay_ms) {
+        struct timespec { i64 tv_sec; i64 tv_nsec; } ts;
+        ts.tv_sec = 0; ts.tv_nsec = 50 * 1000 * 1000;
+        sys3(SYS_nanosleep, (i64)&ts, 0, 0);
+        slept += 50;
+    }
+    int fd = open_wr(log_path);
+    if (fd < 0) return;
+    const char *hdr = "=== probe: ";
+    sys3(SYS_write, fd, (i64)hdr, slen(hdr));
+    sys3(SYS_write, fd, (i64)bin, slen(bin));
+    sys3(SYS_write, fd, (i64)"\n", 1);
+    i64 cr = sys1(SYS_chroot, (i64)"/usr");
+    sys1(SYS_chdir, (i64)"/");
+    sys3(SYS_write, fd, (i64)"chroot=", 7);
+    char nb[24]; int ni = 0; i64 q = cr < 0 ? -cr : cr;
+    if (q == 0) nb[ni++] = '0';
+    while (q > 0) { nb[ni++] = '0' + (q % 10); q /= 10; }
+    while (ni > 0) sys3(SYS_write, fd, (i64)(nb + --ni), 1);
+    sys3(SYS_write, fd, (i64)"\n", 1);
+    /* stdout + stderr -> log */
+    /* dup2 via dup3 */
+    sys3(24 /*SYS_dup3*/, fd, 1, 0);
+    sys3(24, fd, 2, 0);
+    char *argv[2];
+    argv[0] = (char *)bin;
+    argv[1] = 0;
+    char *envp[6];
+    envp[0] = (char *)"PATH=/system/bin:/bin:/usr/bin";
+    envp[1] = (char *)"LD_LIBRARY_PATH=/system/lib64:/vendor/lib64:/system/lib:/vendor/lib";
+    envp[2] = (char *)"HOME=/";
+    envp[3] = (char *)"TMPDIR=/tmp";
+    envp[4] = (char *)"MALLOC_CHECK_=0";
+    envp[5] = 0;
+    i64 er = sys3(221 /*SYS_execve*/, (i64)bin, (i64)argv, (i64)envp);
+    const char *fail = "execve failed, ret=";
+    sys3(SYS_write, fd, (i64)fail, slen(fail));
+    char eb[24]; int ei = 0; i64 eq = er < 0 ? -er : er;
+    if (eq == 0) eb[ei++] = '0';
+    while (eq > 0) { eb[ei++] = '0' + (eq % 10); eq /= 10; }
+    while (ei > 0) sys3(SYS_write, fd, (i64)(eb + --ei), 1);
+    sys3(SYS_write, fd, (i64)"\n", 1);
+    sys1(SYS_exit, 0);
+}
+
+void _start(void) {
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/dev", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt", 0755);
+
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/console", S_IFCHR | 0600, makedev(5, 1));
+    {
+        int cons = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/console", O_RDWR, 0, 0, 0);
+        if (cons >= 0) {
+            if (cons != 0) { sys3(SYS_dup3, cons, 0, 0); sys1(SYS_close, cons); }
+            sys3(SYS_dup3, 0, 1, 0);
+            sys3(SYS_dup3, 0, 2, 0);
+        }
+    }
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/kmsg", S_IFCHR | 0600, makedev(1, 11));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/misc", S_IFBLK | 0600, makedev(8, 4));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/null", S_IFCHR | 0666, makedev(1, 3));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/zero", S_IFCHR | 0666, makedev(1, 5));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/random", S_IFCHR | 0666, makedev(1, 8));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/urandom", S_IFCHR | 0666, makedev(1, 9));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/tty", S_IFCHR | 0666, makedev(5, 0));
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/ptmx", S_IFCHR | 0666, makedev(5, 2));
+    mknod_hardcoded("/dev/access_token_id", 10, 46, S_IFCHR | 0666);
+    mknod_hardcoded("/dev/dsm", 10, 254, S_IFCHR | 0600);
+    mknod_hardcoded("/dev/dubai", 10, 11, S_IFCHR | 0660);
+    mknod_hardcoded("/dev/hw_random", 10, 183, S_IFCHR | 0440);
+    mknod_hardcoded("/dev/device-mapper", 10, 236, S_IFCHR | 0600);
+    mknod_hardcoded("/dev/ashmem", 10, 54, S_IFCHR | 0666);
+    mknod_hardcoded("/dev/ion", 10, 62, S_IFCHR | 0666);
+    mknod_hardcoded("/dev/power_watchdog", 10, 14, S_IFCHR | 0600);
+    mknod_hardcoded("/dev/hw_shutdown_watchdog", 10, 45, S_IFCHR | 0600);
+
+    kfd = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/kmsg", O_WRONLY, 0, 0, 0);
+    mfd = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/dev/misc", O_RDWR, 0, 0, 0);
+    mlog("h7-direct-secondstage start pid", sys1(SYS_getpid, 0));
+
+    ring_write("=== RING INIT DS ===\n", 21);
+    ring_flush();
+
+    if (mfd >= 0) {
+        char zero[1024];
+        for (int z = 0; z < 1024; z++) zero[z] = 0;
+        sys3(SYS_lseek, mfd, 0, SEEK_SET);
+        i64 w = sys3(SYS_write, mfd, (i64)zero, 1024);
+        sys1(SYS_fsync, mfd);
+        mlog("bcb clear", w);
+    }
+    early_deadman(280);
+    mlog("deadman-armed", 280);
+
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/proc", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/sys", 0755);
+    sys6(SYS_mount, (i64)"proc", (i64)"/proc", (i64)"proc", 0, 0, 0);
+    sys6(SYS_mount, (i64)"sysfs", (i64)"/sys", (i64)"sysfs", 0, 0, 0);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/dbg", 0755);
+    sys6(SYS_mount, (i64)"debugfs", (i64)"/mnt/dbg", (i64)"debugfs", 0, 0, 0);
+    {   /* raise kernel log level + DRM debug so SDE errors become visible */
+        int pf = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/proc/sys/kernel/printk", 1, 0, 0, 0);
+        if (pf >= 0) { sys3(SYS_write, pf, (i64)"8 8 8 8", 7); sys1(SYS_close, pf); }
+        int df = (int)sys6(SYS_openat, AT_FDCWD, (i64)"/sys/module/drm/parameters/debug", 1, 0, 0, 0);
+        if (df >= 0) { sys3(SYS_write, df, (i64)"0x0", 3); sys1(SYS_close, df); }
+    }
+
+    /* pet the kernel hung-task userlist monitor (PID1 liveness watchdog) */
+    mlog("hungtask kick first", hungtask_write("kick", 4));
+    setup_hungtask();
+    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { watchdog_kicker(); sys1(SYS_exit, 0); }
+        mlog("watchdog kicker pid", pid);
+    }
+
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/cache", 0755);
+    sys4(SYS_mknodat, AT_FDCWD, (i64)"/dev/sda10", S_IFBLK | 0600, makedev(8, 10));
+    mlog("mount cache", mount_retry("/dev/sda10", "/mnt/cache", "ext4", 0, 0, "mount cache"));
+    int lf = -1;
+    if (mfd >= 0) {
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/cache/h7-bringup", 0755);
+        lf = open_wr("/mnt/cache/h7-bringup/h7-ds.log");
+        if (lf >= 0) {
+            if (lf != 1) { sys3(SYS_dup3, lf, 1, 0); sys1(SYS_close, lf); }
+            sys3(SYS_dup3, 1, 2, 0);
+        }
+    }
+    logboth("H7DS: direct second-stage launcher start\n");
+
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/data", 0755);
+    ensure_blk_node("sda10", "/dev/sda10");
+    {
+        i64 dres = try_mount_data();
+        mlog("mount data final", dres);
+        if (dres != 0) { logboth("H7DS: FATAL cannot mount userdata\n"); reboot_system(); }
+    }
+
+    mlog("loop0", attach_loop(0, "/mnt/data/h7-port-test-store/system.img"));
+    logboth("H7DS: loop0 done\n");
+    mlog("loop1", attach_loop(1, "/mnt/data/h7-port-test-store/donor2/vendor.img"));
+    logboth("H7DS: loop1 done\n");
+    mlog("loop2", attach_loop(2, "/mnt/data/h7-port-test-store/donor2/chip_prod.img"));
+    logboth("H7DS: loop2 done\n");
+    mlog("loop3", attach_loop(3, "/mnt/data/h7-port-test-store/donor2/sys_prod.img"));
+    logboth("H7DS: loop3 done\n");
+    mlog("loop4", attach_loop(4, "/mnt/data/h7-port-test-store/cust.img"));
+    logboth("H7DS: loop4 done\n");
+    mlog("loop5(data)", attach_loop(5, "/mnt/data/h7-port-test-store/data.img"));
+    mlog("loop6(meta)", attach_loop(6, "/mnt/data/h7-port-test-store/metadata.img"));
+
+    /* /usr overlay */
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/sysro", 0755);
+    mlog("mount sysro", mount_retry("/dev/loop0", "/mnt/sysro", "erofs", MS_RDONLY, 0, "mount sysro"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl", 0755);
+    mlog("mount ovl tmpfs", mount_retry("tmpfs", "/mnt/ovl", "tmpfs", 0, "size=256m,mode=0755", "mount ovl"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/upper", 0755);
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/work", 0755);
+    /* pre-create the empty bootfail plugin stub + LD_PRELOAD kick helper
+     * inside the overlay upper dir */
+    {
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/upper/system", 0755);
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/upper/system/lib64", 0755);
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/mnt/ovl/upper/system/lib64/init", 0755);
+        int sf = open_rd("/stub_bootdetector.so");
+        mlog("stub src fd", sf);
+        if (sf >= 0) {
+            int df = open_wr("/mnt/ovl/upper/system/lib64/init/libinit_bootDetector.z.so");
+            mlog("stub dst fd", df);
+            if (df >= 0) {
+                i64 total = 0;
+                for (;;) {
+                    char b[8192];
+                    i64 n = sys3(SYS_read, sf, (i64)b, 8192);
+                    if (n <= 0) break;
+                    sys3(SYS_write, df, (i64)b, n);
+                    total += n;
+                }
+                sys1(SYS_fsync, df);
+                sys1(SYS_close, df);
+                mlog("stub installed bytes", total);
+            }
+            sys1(SYS_close, sf);
+        }
+        int kf = open_rd("/trace_lite.so");
+        mlog("trace helper src fd", kf);
+        if (kf >= 0) {
+            int kd = open_wr("/mnt/ovl/upper/system/lib64/trace_lite.so");
+            mlog("trace helper dst fd", kd);
+            if (kd >= 0) {
+                i64 total = 0;
+                for (;;) {
+                    char b[8192];
+                    i64 n = sys3(SYS_read, kf, (i64)b, 8192);
+                    if (n <= 0) break;
+                    sys3(SYS_write, kd, (i64)b, n);
+                    total += n;
+                }
+                sys1(SYS_fsync, kd);
+                sys1(SYS_close, kd);
+                mlog("trace helper bytes", total);
+            }
+            sys1(SYS_close, kf);
+        }
+    }
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr", 0755);
+    i64 r = mount_retry("overlay", "/usr", "overlay", 0,
+                        "lowerdir=/mnt/sysro,upperdir=/mnt/ovl/upper,workdir=/mnt/ovl/work", "usr overlay");
+    if (r != 0) {
+        r = mount_retry("/dev/loop0", "/usr", "erofs", MS_RDONLY, 0, "usr erofs");
+    }
+    logboth("H7DS: /usr ready\n");
+
+    /* bind the recovery cache into the new root: the LD_PRELOAD tracer writes
+     * /cache/h7hook.log there so we can read it after the reset. */
+    {
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/cache", 0755);
+        i64 cb = sys6(SYS_mount, (i64)"/mnt/cache", (i64)"/usr/cache", 0, 4096 /*MS_BIND*/, 0, 0);
+        mlog("bind usr cache", cb);
+    }
+
+    /* donor trees + basic fs under /usr */
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/vendor", 0755);
+    mlog("mount vendor", mount_retry("/dev/loop1", "/usr/vendor", "erofs", MS_RDONLY, 0, "mount vendor"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/chip_prod", 0755);
+    mlog("mount chip_prod", mount_retry("/dev/loop2", "/usr/chip_prod", "erofs", MS_RDONLY, 0, "mount chip_prod"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/sys_prod", 0755);
+    mlog("mount sys_prod", mount_retry("/dev/loop3", "/usr/sys_prod", "erofs", MS_RDONLY, 0, "mount sys_prod"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/cust", 0755);
+    mlog("mount cust", mount_retry("/dev/loop4", "/usr/cust", "erofs", MS_RDONLY, 0, "mount cust"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/proc", 0755);
+    mlog("mount uproc", mount_retry("proc", "/usr/proc", "proc", 0, 0, "mount uproc"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/sys", 0755);
+    mlog("mount usys", mount_retry("sysfs", "/usr/sys", "sysfs", 0, 0, "mount usys"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev", 0755);
+    mlog("mount udev", mount_retry("tmpfs", "/usr/dev", "tmpfs", 0, "size=64m,mode=0755", "mount udev"));
+
+    /* create fake nodes for the Kirin devices the donor init waits for; this
+     * lets its pre-init `wait` commands succeed instantly instead of 5 s
+     * timeouts each. All are char devices pointing at /dev/null (or dirs). */
+    {
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev/block", 0755);
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev/block/by-name", 0755);
+        const char *fakes[14] = {
+            "/usr/dev/block/by-name/oeminfo",
+            "/usr/dev/block/by-name/nvme",
+            "/usr/dev/block/by-name/secure_storage",
+            "/usr/dev/block/by-name/userdata",
+            "/usr/dev/block/by-name/bootctrl",
+            "/usr/dev/block/by-name/version",
+            "/usr/dev/binder",
+            "/usr/dev/hicrypto",
+            "/usr/dev/nve0",
+            "/usr/dev/tc_ns_client",
+            "/usr/dev/code_sign",
+            "/usr/dev/xpm",
+            "/usr/dev/encaps"
+        };
+        for (int fi = 0; fi < 12; fi++) {
+            sys3(SYS_unlinkat, AT_FDCWD, (i64)fakes[fi], 0);
+            sys4(SYS_mknodat, AT_FDCWD, (i64)fakes[fi], S_IFCHR | 0666, makedev(1, 3));
+        }
+        mlog("fake dev nodes", 14);
+    }
+    /* real device nodes inside the H7 root: without a working urandom every
+     * libc++ service aborts in random_device and dies. */
+    {
+        struct { const char *path; int maj; int min; int mode; } rn[] = {
+            {"/usr/dev/urandom", 1, 9, 0666},
+            {"/usr/dev/random", 1, 8, 0666},
+            {"/usr/dev/null", 1, 3, 0666},
+            {"/usr/dev/zero", 1, 5, 0666},
+            {"/usr/dev/full", 1, 7, 0666},
+            {"/usr/dev/tty", 5, 0, 0666},
+            {"/usr/dev/ptmx", 5, 2, 0666},
+            {"/usr/dev/console", 5, 1, 0600},
+        };
+        int ok = 0;
+        for (int i = 0; i < 8; i++) {
+            sys3(SYS_unlinkat, AT_FDCWD, (i64)rn[i].path, 0);
+            i64 r = sys4(SYS_mknodat, AT_FDCWD, (i64)rn[i].path,
+                         S_IFCHR | rn[i].mode, makedev(rn[i].maj, rn[i].min));
+            if (r == 0) ok++;
+        }
+        mlog("real dev nodes ok", ok);
+    }
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/tmp", 0755);
+    mlog("mount utmp", mount_retry("tmpfs", "/usr/tmp", "tmpfs", 0, "size=64m,mode=0777", "mount utmp"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/data", 0755);
+    mlog("mount udata", mount_retry("/dev/loop5", "/usr/data", "f2fs", 0, 0, "mount udata"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/metadata", 0755);
+    mlog("mount umeta", mount_retry("/dev/loop6", "/usr/metadata", "ext4", 0, 0, "mount umeta"));
+    sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/log", 0755);
+    mlog("mount ulog", mount_retry("/dev/sda10", "/usr/log", "ext4", 0, 0, "mount ulog"));
+
+    /* verify the stub is visible through the overlay new root */
+    {
+        int vf = open_rd("/usr/system/lib64/init/libinit_bootDetector.z.so");
+        mlog("stub verify fd", vf);
+        if (vf >= 0) {
+            char vb[16];
+            i64 vn = sys3(SYS_read, vf, (i64)vb, 16);
+            mlog("stub verify read", vn);
+            sys1(SYS_close, vf);
+        }
+    }
+    /* raise the unix dgram queue so hilog datagrams are not dropped */
+    write_sysctl("/usr/proc/sys/net/unix/max_dgram_qlen", "600");
+    mlog("set max_dgram_qlen", 600);
+
+    /* fake hilog socket inside the new root (capture init HiLog) */
+    int sock = -1, dumpfd = -1, txtfd = -1;
+    {
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev/unix", 0777);
+        sys3(SYS_mkdirat, AT_FDCWD, (i64)"/usr/dev/unix/socket", 0777);
+        struct sockaddr_un {
+            unsigned short sun_family;
+            char sun_path[108];
+        } sa;
+        for (int i = 0; i < (int)sizeof(sa); i++) ((char *)&sa)[i] = 0;
+        sa.sun_family = AF_UNIX;
+        const char *p2 = "/usr/dev/unix/socket/hilogInput";
+        int j = 0; while (p2[j]) { sa.sun_path[j] = p2[j]; j++; }
+        sock = (int)sys3(SYS_socket, AF_UNIX, SOCK_DGRAM, 0);
+        mlog("hilog socket fd", sock);
+        if (sock >= 0) {
+            int rcvbuf = 1 << 20;
+            sys6(SYS_setsockopt, sock, SOL_SOCKET, SO_RCVBUF, (i64)&rcvbuf, 4, 0);
+            sys3(SYS_unlinkat, AT_FDCWD, (i64)p2, 0);
+            i64 br = sys3(SYS_bind, sock, (i64)&sa, sizeof(sa));
+            mlog("hilog bind", br);
+            sys4(SYS_fchmodat, AT_FDCWD, (i64)p2, 0222, 0);
+            dumpfd = open_wr("/mnt/cache/h7-bringup/hilog.bin");
+            txtfd = open_wr("/mnt/cache/h7-bringup/hilog.txt");
+            mlog("hilog dump fd", dumpfd);
+            mlog("hilog txt fd", txtfd);
+        }
+    }
+    if (sock >= 0) {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { hilog_catcher(sock, dumpfd, txtfd); sys1(SYS_exit, 0); }
+        mlog("hilog catcher pid", pid);
+        sys1(SYS_close, sock);
+        if (dumpfd >= 0) sys1(SYS_close, dumpfd);
+        if (txtfd >= 0) sys1(SYS_close, txtfd);
+    }
+
+    /* logger child */
+    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { logger_child("/mnt/cache/h7-bringup/h7-kmsg-ds.txt", "/mnt/cache/h7-bringup/h7-snap-ds.txt"); sys1(SYS_exit, 0); }
+        mlog("logger pid", pid);
+    }
+
+    /* DRM/framebuffer live-log child (draws boot progress on the panel) */
+    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { fb_screen_child(); sys1(SYS_exit, 0); }
+        mlog("fb log pid", pid);
+    }
+
+    mask_cfg_dirs();
+    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { run_probe("/system/bin/hilogd", "/mnt/cache/h7-bringup/svc-probe-hilogd.log", 12000); sys1(SYS_exit, 0); }
+        mlog("probe hilogd pid", pid);
+    }
+    {
+        i64 pid = sys6(SYS_clone, SIGCHLD, 0, 0, 0, 0, 0);
+        if (pid == 0) { run_probe("/system/bin/samgr", "/mnt/cache/h7-bringup/svc-probe-samgr.log", 14000); sys1(SYS_exit, 0); }
+        mlog("probe samgr pid", pid);
+    }
+    patch_init_cfg();
+    ring_write("=== CHROOT TO /usr ===\n", 23);
+    ring_flush();
+
+    /* chroot and exec the H7 second-stage init as PID1 */
+    {
+        i64 cr = sys1(SYS_chroot, (i64)"/usr");
+        mlog("chroot", cr);
+        sys1(SYS_chdir, (i64)"/");
+        char *argv[4];
+        argv[0] = (char *)"/bin/init";
+        argv[1] = (char *)"--second-stage";
+        argv[2] = (char *)"20000000";
+        argv[3] = 0;
+        char *envp[4];
+        envp[0] = (char *)"PATH=/system/bin:/vendor/bin:/bin:/sbin";
+        envp[1] = (char *)"HOME=/";
+        envp[2] = (char *)"LD_PRELOAD=/system/lib64/trace_lite.so";
+        envp[3] = 0;
+        logboth("H7DS: exec /bin/init --second-stage\n");
+        sys3(SYS_execve, (i64)"/bin/init", (i64)argv, (i64)envp);
+    }
+    mlog("exec second-stage FAILED", -999);
+    logboth("H7DS: exec second-stage FAILED\n");
+    reboot_system();
+    sys1(SYS_exit, 0);
+    for (;;) sleep_s(60);
+}

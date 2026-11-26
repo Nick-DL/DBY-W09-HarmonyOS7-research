@@ -1,0 +1,557 @@
+{
+  "requires_window_stage_ld_path": true,
+  "libraries": [
+    {
+      "name": "libability_context_native.z.so",
+      "source": "system\\lib64\\platformsdk\\libability_context_native.z.so",
+      "bytes": 353760,
+      "sha256": "9607490bba7c2eb0eb42c3a5561ffcc5f58910048ff288322b9f92d5d81112be"
+    },
+    {
+      "name": "libability_observer_ipc.z.so",
+      "source": "system\\lib64\\platformsdk\\libability_observer_ipc.z.so",
+      "bytes": 93024,
+      "sha256": "8b399f3582061e7321051315782f6220f17ca7027051780c76ea969fea7da759"
+    },
+    {
+      "name": "libability_runtime_error_util.z.so",
+      "source": "system\\lib64\\platformsdk\\libability_runtime_error_util.z.so",
+      "bytes": 20120,
+      "sha256": "5fbe1ab74c0a011bdd8dd8778d9998ea1a21dfc998f4d028c04af93ed0d23985"
+    },
+    {
+      "name": "libabilityms.z.so",
+      "source": "work\\system-page-bootstrap-20261122\\system\\lib64\\platformsdk\\libabilityms.z.so",
+      "bytes": 6833968,
+      "sha256": "ffc70e953275b8bf8e453d0b678f44ddfb8131233fd0538ef13e960433df2cd7"
+    },
+    {
+      "name": "libaccesstoken_cjson_utils.z.so",
+      "source": "system\\lib64\\libaccesstoken_cjson_utils.z.so",
+      "bytes": 28648,
+      "sha256": "bf4cddb51615424df6e61d6c0c8715943adaa1da12cdff4637a04e00ee4d9640"
+    },
+    {
+      "name": "libaccesstoken_json_parse.z.so",
+      "source": "work\\ability-service-audit-20261122\\system\\lib64\\libaccesstoken_json_parse.z.so",
+      "bytes": 54088,
+      "sha256": "ce68dbc0a185ed3b91e55db75c823dc25dfee3869a699cd85ae3411019846cc9"
+    },
+    {
+      "name": "libaccesstoken_manager_service.z.so",
+      "source": "work\\ability-service-audit-20261122\\system\\lib64\\libaccesstoken_manager_service.z.so",
+      "bytes": 953464,
+      "sha256": "21b9f6f0d7cad6092e224269cc6c74869ee6abfd06497414581e917e29adfe0f"
+    },
+    {
+      "name": "libagent_extension_connection.z.so",
+      "source": "system\\lib64\\libagent_extension_connection.z.so",
+      "bytes": 65728,
+      "sha256": "b321faa6f2f9fe450f0ba28dadd7a411ffd4ab493c2c232fa5debd88c235d690"
+    },
+    {
+      "name": "libagent_fwk.z.so",
+      "source": "system\\lib64\\platformsdk\\libagent_fwk.z.so",
+      "bytes": 175480,
+      "sha256": "c54be00d9ae2128ad64572e179eb84c8bd1b3e0c5696d100acdcdc829237ef46"
+    },
+    {
+      "name": "libagent_manager.z.so",
+      "source": "system\\lib64\\platformsdk\\libagent_manager.z.so",
+      "bytes": 110496,
+      "sha256": "a8388a9461182386083743ed9d961a3994ad00fdfcd8133c58490bc1f6ba3d53"
+    },
+    {
+      "name": "libapp_context_utils.z.so",
+      "source": "system\\lib64\\platformsdk\\libapp_context_utils.z.so",
+      "bytes": 176464,
+      "sha256": "4d4c1274dada1fce6a67cdc62b870d31a57f00a6a03b6e7414e3ed9f1e6cfbd6"
+    },
+    {
+      "name": "libapp_domain_verify_common.z.so",
+      "source": "system\\lib64\\libapp_domain_verify_common.z.so",
+      "bytes": 83656,
+      "sha256": "5ffd9f9738dcc1bd4017f949170e0f98790cb98c8df0e713f10bbc52406a4b36"
+    },
+    {
+      "name": "libapp_domain_verify_mgr_client.z.so",
+      "source": "system\\lib64\\libapp_domain_verify_mgr_client.z.so",
+      "bytes": 136816,
+      "sha256": "9fec1388679170b57f4a63aca93d1cabe8ecd52d1e1d6b4264322f969729fc95"
+    },
+    {
+      "name": "libapp_fwk_update_service.z.so",
+      "source": "system\\lib64\\libapp_fwk_update_service.z.so",
+      "bytes": 117776,
+      "sha256": "b6b8e93965787ab5c5eaf7990d9fe4e1a20b68664126be069292595dc8ff4136"
+    },
+    {
+      "name": "libappkit_manager_helper.z.so",
+      "source": "system\\lib64\\platformsdk\\libappkit_manager_helper.z.so",
+      "bytes": 143688,
+      "sha256": "72598e2664a6a0ff3212fcc97e39e71c072b56066e0c2102d43d10db7c9a524e"
+    },
+    {
+      "name": "libapplication_context_manager.z.so",
+      "source": "system\\lib64\\libapplication_context_manager.z.so",
+      "bytes": 13544,
+      "sha256": "0d49ba08e1dd59ed1b88a5d96b748467963bfbaa4a3d63a509911ee4bdb00c5a"
+    },
+    {
+      "name": "libappms.z.so",
+      "source": "work\\system-page-bootstrap-20261122\\system\\lib64\\libappms.z.so",
+      "bytes": 2434824,
+      "sha256": "e4a75225ebbdd3162530148d6a4bf2a20eb5ac16e6d6cdb9338861a43a8b5a2b"
+    },
+    {
+      "name": "libappspawn_client.z.so",
+      "source": "system\\lib64\\libappspawn_client.z.so",
+      "bytes": 83680,
+      "sha256": "45b4415e1606ab21ca95979f275d5e09b0f98cf2a33d28c06b7c5f2674f8dd78"
+    },
+    {
+      "name": "libarkverifier.so",
+      "source": "system\\lib64\\libarkverifier.so",
+      "bytes": 737856,
+      "sha256": "f2623a5959a7cd3af617900284d55b0d53bdb05004827390888885be38a6e37d"
+    },
+    {
+      "name": "libauto_startup_callback.z.so",
+      "source": "system\\lib64\\platformsdk\\libauto_startup_callback.z.so",
+      "bytes": 39816,
+      "sha256": "954797125db19a5f9cfa26b87ad3c91ac30b1073b7d1df5526b53d4f67b32b34"
+    },
+    {
+      "name": "libbatterysrv_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libbatterysrv_client.z.so",
+      "bytes": 57048,
+      "sha256": "e75aa682c81057a33194497950939294f1c9e9e8238364e5e7bb373f0bb64ac5"
+    },
+    {
+      "name": "libbgtaskmgr_innerkits.z.so",
+      "source": "system\\lib64\\platformsdk\\libbgtaskmgr_innerkits.z.so",
+      "bytes": 318288,
+      "sha256": "97609b99740c175ec8e88ff71ffa73ae8f826292356ae54065f998c7d0b50453"
+    },
+    {
+      "name": "libbms.z.so",
+      "source": "work\\system-page-bootstrap-20261122\\system\\lib64\\libbms.z.so",
+      "bytes": 7181312,
+      "sha256": "79f00c9fd567549f7765d4d25477a8c469303c2a67c9e80baf61b8fb11629f3b"
+    },
+    {
+      "name": "libbundlemgr_extension.z.so",
+      "source": "system\\lib64\\libbundlemgr_extension.z.so",
+      "bytes": 132792,
+      "sha256": "21f2e436c755e33705da370ca7edb6ca5d1c9a34a7506f53802c1f9530936b82"
+    },
+    {
+      "name": "libcesfwk_services.z.so",
+      "source": "work\\system-page-bootstrap-20261122\\system\\lib64\\libcesfwk_services.z.so",
+      "bytes": 635840,
+      "sha256": "314eb5e5917d4c251092acc69c771024572a37725f2dde0de174c553c8a20dd8"
+    },
+    {
+      "name": "libcli_tool_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libcli_tool_client.z.so",
+      "bytes": 366328,
+      "sha256": "729f4999e99d6dc9eb83eceda08dc9e68a4369ab8e057d450c8d5f7448b64910"
+    },
+    {
+      "name": "libcolor_space_object_convertor.z.so",
+      "source": "system\\lib64\\libcolor_space_object_convertor.z.so",
+      "bytes": 40736,
+      "sha256": "081c6988832e59a27c3006720a9a610b855ccf5bbe5d5d91fe25e047e9b9b81d"
+    },
+    {
+      "name": "libconnection_obs_manager.z.so",
+      "source": "system\\lib64\\platformsdk\\libconnection_obs_manager.z.so",
+      "bytes": 101472,
+      "sha256": "40070416eafbca8becfe7b3df82a54c7e0ad081c0cf22b147b44c68127abc099"
+    },
+    {
+      "name": "libdataobsms.z.so",
+      "source": "work\\system-page-bootstrap-20261122\\system\\lib64\\libdataobsms.z.so",
+      "bytes": 238272,
+      "sha256": "acf5362806f2a2c0ff7795b71542df77690ddd707f097d6b0945e674d835303a"
+    },
+    {
+      "name": "libdatashare_permission.z.so",
+      "source": "system\\lib64\\platformsdk\\libdatashare_permission.z.so",
+      "bytes": 193952,
+      "sha256": "f440fcb591e6f9e4752429970ccf4dd2fb0e0c1cab040e6b888171eadbf7bdb1"
+    },
+    {
+      "name": "libdbms_fwk.z.so",
+      "source": "system\\lib64\\platformsdk\\libdbms_fwk.z.so",
+      "bytes": 75544,
+      "sha256": "68f62d7ce4aa729032adba60350e23432986efea96191f8147912486ee6be052"
+    },
+    {
+      "name": "libdecompress.z.so",
+      "source": "system\\lib64\\libdecompress.z.so",
+      "bytes": 31056,
+      "sha256": "2c4986fd5b593459bda782a97243013f9d897d4c4c6d6389013e659fbeedb192"
+    },
+    {
+      "name": "libdevice_profile_radar.z.so",
+      "source": "system\\lib64\\libdevice_profile_radar.z.so",
+      "bytes": 143328,
+      "sha256": "1d82af9762f445a5f82d870ae6de53e3890df50acaa946251e3adbc1888f03e4"
+    },
+    {
+      "name": "libdialog_request_callback.z.so",
+      "source": "system\\lib64\\platformsdk\\libdialog_request_callback.z.so",
+      "bytes": 32440,
+      "sha256": "c6f30b92cf197227b949514642da85e556f019b40274f5bbe82974aa5635997d"
+    },
+    {
+      "name": "libdistributed_device_profile_common.z.so",
+      "source": "system\\lib64\\libdistributed_device_profile_common.z.so",
+      "bytes": 695696,
+      "sha256": "2eccff72e6055ff6d659b81fbc1be290aedbd119d098b488cc75ec748a929d59"
+    },
+    {
+      "name": "libdistributed_device_profile_sdk.z.so",
+      "source": "system\\lib64\\libdistributed_device_profile_sdk.z.so",
+      "bytes": 275200,
+      "sha256": "5170226c9ee44b0232cc710bf6fd36b973945f8a575f0a7c464857123a5e99e3"
+    },
+    {
+      "name": "libdistributed_file_daemon_kit_inner.z.so",
+      "source": "system\\lib64\\libdistributed_file_daemon_kit_inner.z.so",
+      "bytes": 356160,
+      "sha256": "48115cfd5f34d5d161f2e42c71694f3ecb184e8be6ddac6635def872861ffa1a"
+    },
+    {
+      "name": "libdistributeddata_client_sync.z.so",
+      "source": "system\\lib64\\platformsdk\\libdistributeddata_client_sync.z.so",
+      "bytes": 89440,
+      "sha256": "ea1c3633e51136d14956e32225136b0ac60b2480c7897451265665994d59dc2b"
+    },
+    {
+      "name": "libdistributeddata_inner.z.so",
+      "source": "system\\lib64\\platformsdk\\libdistributeddata_inner.z.so",
+      "bytes": 620568,
+      "sha256": "5ea41acf8c340ce6480dbbac925629942126f5758357b4ae38a6e10c1d9d1ae9"
+    },
+    {
+      "name": "libdistributeddb.z.so",
+      "source": "system\\lib64\\platformsdk\\libdistributeddb.z.so",
+      "bytes": 3948448,
+      "sha256": "53004968e8581b3f5086d0a6012e2c78170f293100122589efaf3b7d1477520a"
+    },
+    {
+      "name": "libdrawable_descriptor.z.so",
+      "source": "system\\lib64\\platformsdk\\libdrawable_descriptor.z.so",
+      "bytes": 88664,
+      "sha256": "bf2729f00c4bcb45e67880cbb0a8885aac355ace4c3ca3073a4f69fba1ddc220"
+    },
+    {
+      "name": "libegl_image.z.so",
+      "source": "system\\lib64\\platformsdk\\libegl_image.z.so",
+      "bytes": 29928,
+      "sha256": "1e4f35a9fa059a978ab063db459d13164b316be6456ab0ccba56f11745530335"
+    },
+    {
+      "name": "libel5_filekey_manager_sdk.z.so",
+      "source": "system\\lib64\\libel5_filekey_manager_sdk.z.so",
+      "bytes": 68264,
+      "sha256": "0e2611c98f39af073db99adcf68335c61654536038ad6358ac4010f0ad124fb3"
+    },
+    {
+      "name": "libFillpSo.z.so",
+      "source": "system\\lib64\\libFillpSo.z.so",
+      "bytes": 1030792,
+      "sha256": "b0c3ba2e92093a03af93e6e7af22707dd4db3f6fd2ec8004222ecc6655b7bf12"
+    },
+    {
+      "name": "libforeground_app_obs_manager.z.so",
+      "source": "system\\lib64\\platformsdk\\libforeground_app_obs_manager.z.so",
+      "bytes": 95680,
+      "sha256": "ea35b14808e384e3ccd5fffb541dec3f7a2f255a376ac9b3313bc992562dcd03"
+    },
+    {
+      "name": "libhapverify.z.so",
+      "source": "system\\lib64\\libhapverify.z.so",
+      "bytes": 451872,
+      "sha256": "11f6a0e7f802a837107d86a20f3a6444ba627d4ffe718c850830a1f53978674e"
+    },
+    {
+      "name": "libhichecker.so",
+      "source": "system\\lib64\\platformsdk\\libhichecker.so",
+      "bytes": 23024,
+      "sha256": "61bef6b5ae1647063c32483f40948932a894052d697683d86deb7f96afd82089"
+    },
+    {
+      "name": "libi18n_sa_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libi18n_sa_client.z.so",
+      "bytes": 106728,
+      "sha256": "696809ee285e06842504be1ff17e70ddca5e66107f6339df9735930a4d082762"
+    },
+    {
+      "name": "libimage_error_convert.z.so",
+      "source": "system\\lib64\\platformsdk\\libimage_error_convert.z.so",
+      "bytes": 16600,
+      "sha256": "b2b8ee1f08f008c9d84ae725e51e570d3087dc96190f11f7003fdf6ba92218ab"
+    },
+    {
+      "name": "libimage_napi.z.so",
+      "source": "system\\lib64\\platformsdk\\libimage_napi.z.so",
+      "bytes": 1031248,
+      "sha256": "e7198ff73feffb1035282360e12a80cf83050eddff416a7bdf3560a9e101ca75"
+    },
+    {
+      "name": "libipc_napi.z.so",
+      "source": "system\\lib64\\platformsdk\\libipc_napi.z.so",
+      "bytes": 337912,
+      "sha256": "c042212238ef69904fe6e2a1cb6c614654e37bc31a3632abef42129a75c7dd92"
+    },
+    {
+      "name": "libmeminfo.z.so",
+      "source": "system\\lib64\\libmeminfo.z.so",
+      "bytes": 39832,
+      "sha256": "6a68fb9e1865f4479186f2a6bcea50a6811ab219ca4f696ff9b0f120efad589f"
+    },
+    {
+      "name": "libmodal_system_ui_extension_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libmodal_system_ui_extension_client.z.so",
+      "bytes": 39848,
+      "sha256": "c14f7cd84a223cea4d29c3cc433ccb6bba5819f29d68ff912abc255f05ba6556"
+    },
+    {
+      "name": "libmodular_object.z.so",
+      "source": "system\\lib64\\platformsdk\\libmodular_object.z.so",
+      "bytes": 176232,
+      "sha256": "fa08cac316c01a816e6481dcbb0980632fcd33427f46343d8093dd43fb062b7e"
+    },
+    {
+      "name": "libnapi_common.z.so",
+      "source": "system\\lib64\\platformsdk\\libnapi_common.z.so",
+      "bytes": 232640,
+      "sha256": "b650db5f799e93249394a9d4b1ff1c73dbf87447372917b4e20431c34e951ecc"
+    },
+    {
+      "name": "libnativetoken_shared.z.so",
+      "source": "work\\ability-service-audit-20261122\\system\\lib64\\platformsdk\\libnativetoken_shared.z.so",
+      "bytes": 125520,
+      "sha256": "fe26de8c776d077594e9058b97d8304e1aa7f986579716b116103461b656828a"
+    },
+    {
+      "name": "libnstackx_congestion.z.so",
+      "source": "system\\lib64\\libnstackx_congestion.z.so",
+      "bytes": 288888,
+      "sha256": "c2162557a22e0dadef9c46fa880e08282b415bc7ce9c7ba4ed33b94146ccce57"
+    },
+    {
+      "name": "libnstackx_dfile.z.so",
+      "source": "system\\lib64\\libnstackx_dfile.z.so",
+      "bytes": 1059392,
+      "sha256": "a09dd98534e38d7808e2c5c8055bfe9a36f268ddb7a64682beb5895f9562f6d8"
+    },
+    {
+      "name": "libnstackx_util.z.so",
+      "source": "system\\lib64\\libnstackx_util.z.so",
+      "bytes": 357608,
+      "sha256": "7b459ab645f3f245720a8a3f063833f491926442bd509abddb1ef4f4d8ec3ee5"
+    },
+    {
+      "name": "libperm_verification.z.so",
+      "source": "system\\lib64\\platformsdk\\libperm_verification.z.so",
+      "bytes": 48080,
+      "sha256": "c8cbf27a0bbd8c7f562cebcdc04b7567b7cd14c62337dc3e531fe0d261cd7768"
+    },
+    {
+      "name": "libpermsetproc_shared.z.so",
+      "source": "system\\lib64\\platformsdk\\libpermsetproc_shared.z.so",
+      "bytes": 19504,
+      "sha256": "8345d409f9a0f4c0402fc0869302a1ff77fc935b94b8075beaac7bb6ff0a9566"
+    },
+    {
+      "name": "libremote_file_share_native.z.so",
+      "source": "system\\lib64\\platformsdk\\libremote_file_share_native.z.so",
+      "bytes": 194824,
+      "sha256": "a90817ac13369fc76d602dbd0cc3cd520dee6dc76cbb48ee7aede4d3530fcb14"
+    },
+    {
+      "name": "libresmgr_napi_core.z.so",
+      "source": "system\\lib64\\platformsdk\\libresmgr_napi_core.z.so",
+      "bytes": 291312,
+      "sha256": "79acc1a2584dc40e4030753d7dc19e07986674f66c428afcb3761ca2775108f7"
+    },
+    {
+      "name": "libsaf_agent_fence.z.so",
+      "source": "system\\lib64\\platformsdk\\libsaf_agent_fence.z.so",
+      "bytes": 80664,
+      "sha256": "a206aaa8d49cb0a0405506e396df0e1f3e1f7401075e5f173e0332030000b552"
+    },
+    {
+      "name": "libsandbox_manager_communication_adapter_cxx.z.so",
+      "source": "system\\lib64\\platformsdk\\libsandbox_manager_communication_adapter_cxx.z.so",
+      "bytes": 82080,
+      "sha256": "54004ce77bf2ce6614dbb698e12693ba51dbd9a34479ea727da44bd385819eff"
+    },
+    {
+      "name": "libsandbox_manager_sdk.z.so",
+      "source": "system\\lib64\\platformsdk\\libsandbox_manager_sdk.z.so",
+      "bytes": 114272,
+      "sha256": "471ffac3fc30b86230258fe2e4dd83f362e3ef1f4cf386b6a3fdff48b4535815"
+    },
+    {
+      "name": "libscene_session.z.so",
+      "source": "system\\lib64\\platformsdk\\libscene_session.z.so",
+      "bytes": 2797200,
+      "sha256": "f477abe2c96d0ffd5cef21c569428f49e160df69e0e006f83f66fa616db0fc5e"
+    },
+    {
+      "name": "libscreen_session_manager_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libscreen_session_manager_client.z.so",
+      "bytes": 520120,
+      "sha256": "3b41d719fe452514f0e93626d852b86a903f238d1ee189ccf644a50fb1fbeb9b"
+    },
+    {
+      "name": "libsession_handler.z.so",
+      "source": "system\\lib64\\platformsdk\\libsession_handler.z.so",
+      "bytes": 32480,
+      "sha256": "3df69b87e9f53a77cec4af90194c6ba9a7293f507736e1700ca6993e97fbd336"
+    },
+    {
+      "name": "libsession_manager.z.so",
+      "source": "system\\lib64\\platformsdk\\libsession_manager.z.so",
+      "bytes": 320016,
+      "sha256": "c9f35bc9a173ef60648f88ab22be54de3ee02081d594719743b91d1ab37fe5fc"
+    },
+    {
+      "name": "libsg_collect_sdk.z.so",
+      "source": "system\\lib64\\platformsdk\\libsg_collect_sdk.z.so",
+      "bytes": 185504,
+      "sha256": "853969499fde49dcaddd7fcfb1d877684fa0f055a8604e57e1f7676232c32e4d"
+    },
+    {
+      "name": "libsoftbus_adapter.z.so",
+      "source": "system\\lib64\\platformsdk\\libsoftbus_adapter.z.so",
+      "bytes": 207360,
+      "sha256": "29f83892176763a0a65b579b4e4ae6f091e6caffeaba31fa825a3bc43bf8107a"
+    },
+    {
+      "name": "libsoftbus_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libsoftbus_client.z.so",
+      "bytes": 1042072,
+      "sha256": "ed054c1a89c460b45a9f7f623fc62889f756e890618ddcbb354d08a178bfbb00"
+    },
+    {
+      "name": "libsoftbus_dfx.z.so",
+      "source": "system\\lib64\\platformsdk\\libsoftbus_dfx.z.so",
+      "bytes": 146664,
+      "sha256": "b8dba53269f911af34c3683881452a63112507bb7b0b092abe1a1abebc937510"
+    },
+    {
+      "name": "libsoftbus_utils.z.so",
+      "source": "system\\lib64\\platformsdk\\libsoftbus_utils.z.so",
+      "bytes": 422504,
+      "sha256": "84b6199ca8da3756979c04527308a2772cf634be46c17418e3b4d24a284db85d"
+    },
+    {
+      "name": "libstatic_subscriber_ipc.z.so",
+      "source": "system\\lib64\\libstatic_subscriber_ipc.z.so",
+      "bytes": 36888,
+      "sha256": "07763e6e4babf36b108f2ba2b377c28b8d1ee2ac6ef4d9eb17b2ecb9f881d89a"
+    },
+    {
+      "name": "libsyscap_interface_shared.z.so",
+      "source": "system\\lib64\\libsyscap_interface_shared.z.so",
+      "bytes": 196288,
+      "sha256": "74098881d8cb57ba35fe2f62b2df97bd4f40e89abfc0379f1b9afb5ec77754ad"
+    },
+    {
+      "name": "libtask_handler_wrap.z.so",
+      "source": "system\\lib64\\libtask_handler_wrap.z.so",
+      "bytes": 59648,
+      "sha256": "dd5e14f8b9378b8f398a3742111f7cae81d253bfd1319104e5000c8abced827c"
+    },
+    {
+      "name": "libthermalsrv_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libthermalsrv_client.z.so",
+      "bytes": 94208,
+      "sha256": "83b3b3e6ced1c870a8a877fcffc6fb728c3cf8dc8c2b72426398987ee3d3942e"
+    },
+    {
+      "name": "libtoken_callback_sdk.z.so",
+      "source": "system\\lib64\\platformsdk\\libtoken_callback_sdk.z.so",
+      "bytes": 21840,
+      "sha256": "71f839e990a8ecf35878aa4f4a58dfff4de177fc660485f116a42df605f58ad1"
+    },
+    {
+      "name": "libudmf_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libudmf_client.z.so",
+      "bytes": 1026128,
+      "sha256": "788f697a09c91a130da4fd2c92a5dc419bc3efad74ca0418122c542e7902b95e"
+    },
+    {
+      "name": "libudx_dss.z.so",
+      "source": "system\\lib64\\libudx_dss.z.so",
+      "bytes": 11696,
+      "sha256": "e3d7fe0b734fd097abae6fd6279724879d51af550748fc0f771da6577aa36974"
+    },
+    {
+      "name": "liburi_permission_mgr.z.so",
+      "source": "system\\lib64\\platformsdk\\liburi_permission_mgr.z.so",
+      "bytes": 177728,
+      "sha256": "7ab06cccd2a9c623c666bce197cbf3b8874eaed2d59b9ba0afbec0db91c80963"
+    },
+    {
+      "name": "libusagestatsinner.z.so",
+      "source": "system\\lib64\\platformsdk\\libusagestatsinner.z.so",
+      "bytes": 192048,
+      "sha256": "38a38bd3d85cacd6f2f220a03cfb5807f728dc7ea552061bd829983d4517e464"
+    },
+    {
+      "name": "libusagestatsutils.z.so",
+      "source": "system\\lib64\\platformsdk\\libusagestatsutils.z.so",
+      "bytes": 20944,
+      "sha256": "8922bf892b6f59304ada778de28a9254d4d3ea2b14004b607282bff287b3b389"
+    },
+    {
+      "name": "libuser_controller.z.so",
+      "source": "system\\lib64\\platformsdk\\libuser_controller.z.so",
+      "bytes": 43672,
+      "sha256": "aef0052fdbeb7232e7179c217f46b0b1ceff22ed650d9eff6662ec3fb3880861"
+    },
+    {
+      "name": "libuserauth_client.z.so",
+      "source": "system\\lib64\\platformsdk\\libuserauth_client.z.so",
+      "bytes": 518336,
+      "sha256": "5980e8fe7ad372ec810f69c6d68c0d991567df95048fd182eb7097d55eeeb21b"
+    },
+    {
+      "name": "libview_data.z.so",
+      "source": "system\\lib64\\platformsdk\\libview_data.z.so",
+      "bytes": 88688,
+      "sha256": "7b1f51085fc6d5c7a7a03c3d828424edd8c95cd9f5179c93010455519be44e93"
+    },
+    {
+      "name": "libwantagent_innerkits.z.so",
+      "source": "system\\lib64\\platformsdk\\libwantagent_innerkits.z.so",
+      "bytes": 253304,
+      "sha256": "b9e8907d5621b716003b30f46da4bad981dc4c12bd0409eef712fcf042385c0e"
+    },
+    {
+      "name": "libwindow_animation.z.so",
+      "source": "system\\lib64\\libwindow_animation.z.so",
+      "bytes": 96488,
+      "sha256": "d15e81416c61ff0fbc3d18f1e2b074b0704c0a8858a35135b058067798cc7d44"
+    },
+    {
+      "name": "libwindow_animation_utils.z.so",
+      "source": "system\\lib64\\platformsdk\\libwindow_animation_utils.z.so",
+      "bytes": 33008,
+      "sha256": "86edfdcfcb11f7936290eee05cbd5debafa4cd6b503c0e634f0dbafa3601f8a3"
+    },
+    {
+      "name": "libwm.z.so",
+      "source": "system\\lib64\\libwm.z.so",
+      "bytes": 2857032,
+      "sha256": "16053270a6f444d8130bd6851e28a2b6a81c0c307ae9aadd78cd50cf20703f76"
+    }
+  ]
+}

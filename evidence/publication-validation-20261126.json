@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-26",
+  "historical_reports": 107,
+  "new_checkpoint_reports": 1,
+  "research_source_files": 1686,
+  "donor_manifest_entries_verified_from_private_images": 154,
+  "all_donor_targets_git_ignored": true,
+  "public_source_hash_mismatches": [],
+  "report_and_guide_local_links_checked": 316,
+  "report_and_guide_broken_local_links": 0,
+  "new_python_tools_syntax_checked": 5,
+  "wrong_hash_negative_rejected_without_target": true,
+  "composer_rebuild_sha256": "bbd201b51af0ab678d7cacc37f32931bd7514f4895ed150b66e7f420d395b6af",
+  "composer_matches_previously_verified_build": true,
+  "buffer_rebuild_sha256": "b2dcbd5b4e781a192a8acd698c9c5afba2ed45a4b20f11c767de89e70b7e6ec4",
+  "device_tests_this_publication": false,
+  "github_push_performed": false
+}

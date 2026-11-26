@@ -1,0 +1,38 @@
+[
+  {
+    "run": "window-core",
+    "both_services_queried": true,
+    "rs_result": "139",
+    "watchdog_dispatches": 2,
+    "client_buffer_calls": 0,
+    "commit_deferred": 0,
+    "composer_log": "window-core-composer.log"
+  },
+  {
+    "run": "window-fault-all",
+    "both_services_queried": true,
+    "rs_result": "139",
+    "watchdog_dispatches": 2,
+    "client_buffer_calls": null,
+    "commit_deferred": null,
+    "composer_log": null
+  },
+  {
+    "run": "window-layer",
+    "both_services_queried": true,
+    "rs_result": "124",
+    "watchdog_dispatches": 13,
+    "client_buffer_calls": 2,
+    "commit_deferred": 2,
+    "composer_log": "window-layer-composer.log"
+  },
+  {
+    "run": "window-direct",
+    "both_services_queried": true,
+    "rs_result": "124",
+    "watchdog_dispatches": 13,
+    "client_buffer_calls": 2,
+    "commit_deferred": 2,
+    "composer_log": "window-direct-composer.log"
+  }
+]

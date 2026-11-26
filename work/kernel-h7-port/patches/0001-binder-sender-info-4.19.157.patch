@@ -1,0 +1,135 @@
+diff -u a/drivers/android/Kconfig b/drivers/android/Kconfig
+--- a/drivers/android/Kconfig
++++ b/drivers/android/Kconfig
+@@ -78,6 +78,15 @@
+ 	default n
+ 	---help---
+ 	  Enable binder optimization of Huawei.
++
++config BINDER_SENDER_INFO
++	bool "OpenHarmony: binder sender info ioctl"
++	depends on ANDROID_BINDER_IPC
++	default n
++	---help---
++	  Report the token ids and PID of the sender of the currently handled
++	  transaction through BINDER_GET_SENDER_INFO (ioctl 'b'/32). Used by
++	  OpenHarmony libipc (BinderInvoker::GetSenderInfo).
+ endif # if ANDROID
+ 
+ endmenu
+diff -u a/drivers/android/binder.c b/drivers/android/binder.c
+--- a/drivers/android/binder.c
++++ b/drivers/android/binder.c
+@@ -160,8 +160,16 @@
+ #define ENABLE_ACCESS_TOKENID 0
+ #endif /* CONFIG_ACCESS_TOKENID */
+ 
++#ifdef CONFIG_BINDER_SENDER_INFO
++#define ENABLE_BINDER_SENDER_INFO 1
++#else
++#define ENABLE_BINDER_SENDER_INFO 0
++#endif /* CONFIG_BINDER_SENDER_INFO */
++
+ #define ACCESS_TOKENID_FEATURE_VALUE (ENABLE_ACCESS_TOKENID << 0)
+-#define BINDER_CURRENT_FEATURE_SET ACCESS_TOKENID_FEATURE_VALUE
++#define BINDER_SENDER_INFO_FEATURE_VALUE (ENABLE_BINDER_SENDER_INFO << 2)
++#define BINDER_CURRENT_FEATURE_SET \
++	(ACCESS_TOKENID_FEATURE_VALUE | BINDER_SENDER_INFO_FEATURE_VALUE)
+ 
+ enum {
+ 	BINDER_DEBUG_USER_ERROR             = 1U << 0,
+@@ -680,6 +688,9 @@
+ #ifdef CONFIG_ACCESS_TOKENID
+ 	struct access_token tokens;
+ #endif /* CONFIG_ACCESS_TOKENID */
++#ifdef CONFIG_BINDER_SENDER_INFO
++	__u64 sender_pid_nr;
++#endif /* CONFIG_BINDER_SENDER_INFO */
+ };
+ 
+ struct binder_transaction {
+@@ -5443,6 +5454,11 @@
+ 			trd->sender_pid =
+ 				task_tgid_nr_ns(sender,
+ 						task_active_pid_ns(current));
++#ifdef CONFIG_BINDER_SENDER_INFO
++			binder_inner_proc_lock(thread->proc);
++			thread->sender_pid_nr = task_tgid_nr(sender);
++			binder_inner_proc_unlock(thread->proc);
++#endif /* CONFIG_BINDER_SENDER_INFO */
+ #ifdef CONFIG_HW_QOS_THREAD
+ #ifdef CONFIG_HW_BINDER_SCHED
+ 			check_qos_low_to_critical(thread, t->from,
+@@ -5459,6 +5475,11 @@
+ #endif
+ 		} else {
+ 			trd->sender_pid = 0;
++#ifdef CONFIG_BINDER_SENDER_INFO
++			binder_inner_proc_lock(thread->proc);
++			thread->sender_pid_nr = 0;
++			binder_inner_proc_unlock(thread->proc);
++#endif /* CONFIG_BINDER_SENDER_INFO */
+ 		}
+ 
+ 		trd->data_size = t->buffer->data_size;
+@@ -6269,6 +6290,37 @@
+ 		break;
+ 	}
+ #endif /* CONFIG_ACCESS_TOKENID */
++#ifdef CONFIG_BINDER_SENDER_INFO
++	case BINDER_GET_SENDER_INFO: {
++		struct binder_sender_info __user *sender = ubuf;
++		u64 token = 0, ftoken = 0, sender_pid_nr;
++
++		if (size != sizeof(struct binder_sender_info)) {
++			ret = -EINVAL;
++			goto err;
++		}
++		binder_inner_proc_lock(proc);
++#ifdef CONFIG_ACCESS_TOKENID
++		token = thread->tokens.sender_tokenid;
++		ftoken = thread->tokens.first_tokenid;
++#endif /* CONFIG_ACCESS_TOKENID */
++		sender_pid_nr = thread->sender_pid_nr;
++		binder_inner_proc_unlock(proc);
++		if (put_user(token, &sender->tokens.sender_tokenid)) {
++			ret = -EINVAL;
++			goto err;
++		}
++		if (put_user(ftoken, &sender->tokens.first_tokenid)) {
++			ret = -EINVAL;
++			goto err;
++		}
++		if (put_user(sender_pid_nr, &sender->sender_pid_nr)) {
++			ret = -EINVAL;
++			goto err;
++		}
++		break;
++	}
++#endif /* CONFIG_BINDER_SENDER_INFO */
+ 	default:
+ 		ret = -EINVAL;
+ 		goto err;
+diff -u a/include/uapi/linux/android/binder.h b/include/uapi/linux/android/binder.h
+--- a/include/uapi/linux/android/binder.h
++++ b/include/uapi/linux/android/binder.h
+@@ -307,6 +307,11 @@
+ 	__u64 reserved[2];
+ };
+ 
++struct binder_sender_info {
++	struct access_token tokens;
++	__u64 sender_pid_nr;
++};
++
+ #define BINDER_WRITE_READ		_IOWR('b', 1, struct binder_write_read)
+ #define BINDER_SET_IDLE_TIMEOUT		_IOW('b', 3, __s64)
+ #define BINDER_SET_MAX_THREADS		_IOW('b', 5, __u32)
+@@ -320,6 +325,7 @@
+ 
+ #define BINDER_FEATURE_SET	_IOWR('b', 30, struct binder_feature_set)
+ #define BINDER_GET_ACCESS_TOKEN	_IOWR('b', 31, struct access_token)
++#define BINDER_GET_SENDER_INFO	_IOWR('b', 32, struct binder_sender_info)
+ 
+ /*
+  * NOTE: Two special error codes you should check for when calling

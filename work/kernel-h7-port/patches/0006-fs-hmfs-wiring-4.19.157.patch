@@ -1,0 +1,21 @@
+diff -u a/fs/Kconfig b/fs/Kconfig
+--- a/fs/Kconfig
++++ b/fs/Kconfig
+@@ -322,4 +322,6 @@
+ source "fs/dlm/Kconfig"
+ source "fs/unicode/Kconfig"
+ 
++source "fs/hmfs/Kconfig"
++
+ endmenu
+diff -u a/fs/Makefile b/fs/Makefile
+--- a/fs/Makefile
++++ b/fs/Makefile
+@@ -129,6 +129,7 @@
+ obj-$(CONFIG_BTRFS_FS)		+= btrfs/
+ obj-$(CONFIG_GFS2_FS)           += gfs2/
+ obj-$(CONFIG_F2FS_FS)		+= f2fs/
++obj-$(CONFIG_HMFS_FS)		+= hmfs/
+ obj-$(CONFIG_HW_F2FS_FS)        += hw_f2fs/
+ obj-y				+= exofs/ # Multiple modules
+ obj-$(CONFIG_EROFS_FS)		+= erofs/

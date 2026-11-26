@@ -1,0 +1,77 @@
+--- a/drivers/platform/msm/gsi/gsi.c
++++ b/drivers/platform/msm/gsi/gsi.c
+@@ -2549,7 +2549,7 @@
+ }
+ 
+ static void __gsi_write_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch val)
++		union gsi_channel_scratch val)
+ {
+ 	gsi_writel(val.data.word1, gsi_ctx->base +
+ 		GSI_EE_n_GSI_CH_k_SCRATCH_0_OFFS(chan_hdl,
+@@ -2709,7 +2709,7 @@
+ }
+ 
+ int gsi_write_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch val)
++		union gsi_channel_scratch val)
+ {
+ 	struct gsi_chan_ctx *ctx;
+ 
+@@ -2742,7 +2742,7 @@
+ EXPORT_SYMBOL(gsi_write_channel_scratch);
+ 
+ int gsi_read_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch *val)
++		union gsi_channel_scratch *val)
+ {
+ 	struct gsi_chan_ctx *ctx;
+ 
+--- a/include/linux/msm_gsi.h
++++ b/include/linux/msm_gsi.h
+@@ -1275,7 +1275,7 @@
+  * @Return gsi_status
+  */
+ int gsi_write_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch val);
++		union gsi_channel_scratch val);
+ 
+ /**
+  * gsi_write_channel_scratch3_reg - Peripheral should call this function to
+@@ -1314,7 +1314,7 @@
+  * @Return gsi_status
+  */
+ int gsi_read_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch *val);
++		union gsi_channel_scratch *val);
+ 
+ /**
+  * gsi_pending_irq_type - Peripheral should call this function to
+@@ -1778,7 +1778,7 @@
+ }
+ 
+ static inline int gsi_write_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch val)
++		union gsi_channel_scratch val)
+ {
+ 	return -GSI_STATUS_UNSUPPORTED_OP;
+ }
+@@ -1795,7 +1795,7 @@
+ }
+ 
+ static inline int gsi_read_channel_scratch(unsigned long chan_hdl,
+-		union __packed gsi_channel_scratch *val)
++		union gsi_channel_scratch *val)
+ {
+ 	return -GSI_STATUS_UNSUPPORTED_OP;
+ }
+--- a/net/unix/garbage.c
++++ b/net/unix/garbage.c
+@@ -91,7 +91,6 @@
+ /* Internal data structures and random procedures: */
+ 
+ static LIST_HEAD(gc_candidates);
+-EXPORT_SYMBOL(unix_gc_lock);
+ static DECLARE_WAIT_QUEUE_HEAD(unix_gc_wait);
+ 
+ static void scan_inflight(struct sock *x, void (*func)(struct unix_sock *),
